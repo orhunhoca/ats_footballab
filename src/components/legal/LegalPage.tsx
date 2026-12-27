@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import Head from "next/head";
-import Link from "next/link";
 import { Printer, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Brand } from "@/components/Brand";
+import { LegalHeader } from "@/components/legal/LegalHeader";
 import { companyService, type PublicCompanyInfo } from "@/services/companyService";
-import { hasMissingFields, LEGAL_DRAFT, LEGAL_LAST_UPDATED, type LegalDoc } from "@/lib/legal";
+import { hasMissingFields, LEGAL_LAST_UPDATED, type LegalDoc } from "@/lib/legal";
 
 interface LegalPageProps {
   build: (company: PublicCompanyInfo) => LegalDoc;
@@ -36,26 +35,15 @@ export function LegalPage({ build, printable = false }: LegalPageProps) {
         <meta name="robots" content="noindex" />
       </Head>
       <div className="min-h-screen bg-gray-50">
-        <header className="border-b bg-white print:hidden">
-          <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
-            <Link href="/" aria-label="Ana sayfa">
-              <Brand size={36} />
-            </Link>
-            <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-emerald-700">
-              <Link href="/kvkk" className="underline-offset-2 hover:underline">KVKK</Link>
-              <Link href="/acik-riza" className="underline-offset-2 hover:underline">Açık Rıza</Link>
-              <Link href="/cerez-politikasi" className="underline-offset-2 hover:underline">Çerez Politikası</Link>
-            </nav>
-          </div>
-        </header>
+        <LegalHeader />
 
         <main className="mx-auto max-w-3xl px-4 py-6 sm:py-10">
-          {LEGAL_DRAFT && (
+          {company && !company.legal_texts_reviewed && (
             <div className="mb-6 flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 print:hidden">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <p>
                 Bu metin <strong>taslaktır</strong>; yayına alınmadan önce hukuk danışmanı tarafından incelenmelidir.
-                {company && hasMissingFields(doc) && " Köşeli parantezli alanlar, şirket bilgileri Ayarlar → Şirket ve Banka bölümüne girildiğinde otomatik dolacaktır."}
+                {hasMissingFields(doc) && " Köşeli parantezli alanlar, şirket bilgileri Ayarlar → Şirket ve Banka bölümüne girildiğinde otomatik dolacaktır."}
               </p>
             </div>
           )}

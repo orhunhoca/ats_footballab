@@ -282,6 +282,10 @@ export type Database = {
       }
       company_settings: {
         Row: {
+          business_name: string | null
+          refund_extra_terms: string | null
+          show_tax_info: boolean
+          legal_texts_reviewed: boolean
           parent_portal_enabled: boolean
           address: string | null
           email: string | null
@@ -299,6 +303,10 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          business_name?: string | null
+          refund_extra_terms?: string | null
+          show_tax_info?: boolean
+          legal_texts_reviewed?: boolean
           parent_portal_enabled?: boolean
           address?: string | null
           email?: string | null
@@ -316,6 +324,10 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          business_name?: string | null
+          refund_extra_terms?: string | null
+          show_tax_info?: boolean
+          legal_texts_reviewed?: boolean
           parent_portal_enabled?: boolean
           address?: string | null
           email?: string | null

@@ -148,7 +148,7 @@ export function ConvertToStudentDialog({ trialStudent, open, onOpenChange, onSuc
       return;
     }
     if (!kvkkConfirmed) {
-      toast({ title: "KVKK onayı gerekli", description: "Velinin KVKK Aydınlatma Metni'nden haberdar edildiğini onaylamadan kayıt yapılamaz.", variant: "destructive" });
+      toast({ title: "KVKK bilgilendirmesi gerekli", description: "Velinin KVKK Aydınlatma Metni ile bilgilendirildiğini işaretlemeden kayıt yapılamaz.", variant: "destructive" });
       return;
     }
     setLoading(true);
@@ -479,9 +479,12 @@ export function ConvertToStudentDialog({ trialStudent, open, onOpenChange, onSuc
             <Label htmlFor="convert_kvkk" className="cursor-pointer text-sm leading-relaxed">
               Velinin{" "}
               <Link href="/kvkk" target="_blank" className="font-medium text-emerald-700 underline">KVKK Aydınlatma Metni</Link>
-              'nden haberdar edildiğini ve{" "}
-              <Link href="/acik-riza" target="_blank" className="font-medium text-emerald-700 underline">Açık Rıza Metni</Link>
-              'ni imzaladığını onaylıyorum. <span className="font-semibold">(Zorunlu)</span>
+              'ni okuyup bilgilendirildiğini teyit ediyorum. <span className="font-semibold">(Zorunlu)</span>
+              <span className="mt-1 block text-xs font-normal text-gray-600">
+                <Link href="/acik-riza" target="_blank" className="text-emerald-700 underline">Açık Rıza Metni</Link> ayrıca ve isteğe bağlı
+                imzalatılır; kaydın şartı değildir. Kayıt sözleşmesi:{" "}
+                <Link href="/mesafeli-satis-sozlesmesi" target="_blank" className="text-emerald-700 underline">yazdır</Link>
+              </span>
             </Label>
           </div>
 

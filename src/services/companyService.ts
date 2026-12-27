@@ -6,7 +6,7 @@ export type CompanySettings = Tables<"company_settings">;
 export type BankAccount = Tables<"bank_accounts">;
 type BankAccountInsert = Database["public"]["Tables"]["bank_accounts"]["Insert"];
 
-/** Giriş yapmadan görülen hukuki sayfalar için kamuya açık şirket bilgileri (vergi bilgisi içermez) */
+/** Giriş yapmadan görülen hukuki sayfalar için kamuya açık şirket bilgileri (vergi bilgisi yalnız admin izin verdiyse) */
 export interface PublicCompanyInfo {
   legal_name?: string | null;
   mersis_no?: string | null;
@@ -17,6 +17,11 @@ export interface PublicCompanyInfo {
   website?: string | null;
   kvkk_contact_email?: string | null;
   verbis_number?: string | null;
+  business_name?: string | null;
+  tax_office?: string | null;
+  tax_number?: string | null;
+  refund_extra_terms?: string | null;
+  legal_texts_reviewed?: boolean | null;
 }
 
 export type CompanyFormValues = Pick<
@@ -32,6 +37,10 @@ export type CompanyFormValues = Pick<
   | "website"
   | "kvkk_contact_email"
   | "verbis_number"
+  | "business_name"
+  | "refund_extra_terms"
+  | "show_tax_info"
+  | "legal_texts_reviewed"
 >;
 
 const clean = (v: string | null | undefined) => (v && v.trim() ? v.trim() : null);
@@ -57,7 +66,7 @@ export const companyService = {
 
   async saveCompany(id: string, values: CompanyFormValues): Promise<void> {
     const payload = Object.fromEntries(
-      Object.entries(values).map(([k, v]) => [k, clean(v as string | null)])
+      Object.entries(values).map(([k, v]) => [k, typeof v === "boolean" ? v : clean(v as string | null)])
     ) as CompanyFormValues;
     const { error } = await supabase
       .from("company_settings")
