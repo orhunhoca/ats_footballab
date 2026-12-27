@@ -21,6 +21,8 @@ Gerekenler: ücretli Claude hesabı (Pro, Max, Team vb.), internet, Windows 10 (
 2. İşi sağdaki kutuya yazıp **Gönder** deyin (`/ofis` yazmanız gerekmez).
 3. Küçültülmüş pencereyi kapatmayın; kapatırsanız panel çalışmaz.
 
+Sorun olursa kurulum klasöründeki **KONTROL** dosyasına çift tıklayın; neyin eksik olduğunu yazar.
+
 ## Ekip ve örnek komutlar
 | Çalışan | Örnek |
 |---|---|

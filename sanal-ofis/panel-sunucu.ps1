@@ -1,23 +1,47 @@
 ﻿# FootbalLab Ofis panel sunucusu: yalniz bu bilgisayardan erisilir (localhost).
 # Panelden yazilan isi arka planda Claude Code ile calistirir.
-param([int]$Port = 8765, [switch]$TarayiciAcma)
+param([int]$Port = 47810, [switch]$TarayiciAcma)
 $ErrorActionPreference = "Stop"
 $kok = $PSScriptRoot
 $panel = Join-Path $kok "panel"
 $taslaklar = Join-Path $kok "taslaklar"
-$adres = "http://localhost:$Port/"
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 try { [Console]::InputEncoding = $utf8 } catch {}
 
 $claude = Join-Path $HOME ".local\bin\claude.exe"
-if (-not (Test-Path $claude)) { $claude = (Get-Command claude -ErrorAction Stop).Source }
+if (-not (Test-Path $claude)) {
+  $bul = Get-Command claude -ErrorAction SilentlyContinue
+  if (-not $bul) {
+    Write-Host "Claude Code bulunamadi. Once KUR dosyasini calistirin." -ForegroundColor Red
+    Read-Host "Kapatmak icin Enter"
+    exit 1
+  }
+  $claude = $bul.Source
+}
 
-$dinleyici = New-Object System.Net.HttpListener
-$dinleyici.Prefixes.Add($adres)
-try { $dinleyici.Start() } catch {
-  Write-Host "Panel zaten acik ya da $Port numarali kapi dolu. Tarayici aciliyor..."
-  if (-not $TarayiciAcma) { Start-Process $adres }
-  exit
+# Bos bir kapi bulur. Kapi doluysa once bizim panel mi diye bakar; baska programsa sonrakini dener.
+$dinleyici = $null
+$dolu = @([System.Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() | ForEach-Object { $_.Port })
+foreach ($deneme in $Port..($Port + 19)) {
+  $adres = "http://localhost:$deneme/"
+  if ($dolu -contains $deneme) {
+    $bizim = $false
+    try { $bizim = (Invoke-WebRequest $adres -UseBasicParsing -TimeoutSec 5).Content -like "*FootbalLab Sanal Ofis*" } catch {}
+    if ($bizim) {
+      Write-Host "Panel zaten acik: $adres"
+      if (-not $TarayiciAcma) { Start-Process $adres }
+      exit
+    }
+    continue
+  }
+  $aday = New-Object System.Net.HttpListener
+  $aday.Prefixes.Add($adres)
+  try { $aday.Start(); $dinleyici = $aday; $Port = $deneme; break } catch { }
+}
+if (-not $dinleyici) {
+  Write-Host "Panel acilamadi: bos kapi bulunamadi. Bu pencerenin fotografini gonderin." -ForegroundColor Red
+  Read-Host "Kapatmak icin Enter"
+  exit 1
 }
 # Her acilista yeni anahtar: baska web siteleri ofise is gonderemez.
 $anahtar = [Guid]::NewGuid().ToString("N")
