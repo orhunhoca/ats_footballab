@@ -123,7 +123,7 @@ Eski seed migration (`20260226203219_…`) artık admin şifresini sıfırlamıy
   - **Menü çubuğu**: `Navigation` öğe eşikleri 1280–2700 px'te ölçüldü; öğe eklenirse yeniden ölç (taşınca Çıkış görünmez olur).
   - **Kendi alan adı**: tek ayar Vercel `NEXT_PUBLIC_SITE_URL` (`src/lib/siteUrl.ts`; `next.config.mjs` eski adresi yönlendirir, biçim yanlışsa build durur) + Supabase Site URL/Redirect URLs + Edge secret `SITE_URL`. Adımlar: `docs/ALAN_ADI_GECISI.md`. Alan adı henüz seçilmedi.
 
-- **Kullanım kılavuzu**: `docs/KULLANIM_KILAVUZU.pdf` (31 sayfa; antrenör + koordinatör/yönetici için, ekran görüntüleri uydurma örnek verilerle çekildi). Menü ya da ödeme akışı değişirse güncellenmeli.
+- **Kullanım kılavuzu**: `docs/KULLANIM_KILAVUZU.pdf` (33 sayfa; antrenör + koordinatör/yönetici için, ekran görüntüleri uydurma örnek verilerle çekildi). Menü ya da ödeme akışı değişirse güncellenmeli.
 
 ## Doğrulayamadıklarım (kullanıcı yaptığını söyledi)
 Supabase'de açık kaydın kapatılması ve Site URL / Redirect URL (`https://alltimesports.vercel.app`); GitHub, Supabase ve Vercel'de Softgen erişimlerinin kaldırılması.
