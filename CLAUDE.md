@@ -125,7 +125,7 @@ Eski seed migration (`20260226203219_…`) artık admin şifresini sıfırlamıy
 
 - **Sözleşme ve politika sayfaları (2026-12-27)**: `/sozlesmeler` (liste + iletişim; her sayfanın alt bilgisinde), `/on-bilgilendirme`, `/mesafeli-satis-sozlesmesi`, `/iptal-iade` (`src/lib/legalContracts.ts`; sayfa listesi `LEGAL_PAGES`, yeni sayfa `_app` `publicPaths`'e de eklenir). Şirket alanları Ayarlar → Şirket ve Banka'dan; yeni kolonlar `business_name`, `show_tax_info`, `refund_extra_terms`, `legal_texts_reviewed` (migration `20261227150000_legal_pages.sql`, canlıda `legal_pages`). "Taslak" uyarısı artık koddan değil `legal_texts_reviewed` kutusundan kalkar. KVKK Kurulu 2026/347 kararı gereği aydınlatma "onaylatılmaz", okunduğu teyit edilir (kayıt için yine zorunlu); WhatsApp bilgilendirme ve yurt dışı rızaları formlardan çıkarıldı. Henüz onay veren veli olmadığı için `LEGAL_VERSION` değişmedi. **EKSİK**: online ödemeden önce sözleşme onay ekranı yok; iyzico açılmadan eklenmeli. Avukat notları: `docs/HUKUKI_METIN_NOTLARI.md`.
 
-- **Kullanım kılavuzu**: `docs/KULLANIM_KILAVUZU.pdf` (33 sayfa; antrenör + koordinatör/yönetici için, ekran görüntüleri uydurma örnek verilerle çekildi). Menü ya da ödeme akışı değişirse güncellenmeli.
+- **Kullanım kılavuzu**: `docs/KULLANIM_KILAVUZU.pdf` (36 sayfa; antrenör + koordinatör/yönetici için, ekran görüntüleri uydurma örnek verilerle çekildi). Menü ya da ödeme akışı değişirse güncellenmeli.
 
 ## Doğrulayamadıklarım (kullanıcı yaptığını söyledi)
 Supabase'de açık kaydın kapatılması ve Site URL / Redirect URL (`https://alltimesports.vercel.app`); GitHub, Supabase ve Vercel'de Softgen erişimlerinin kaldırılması.
