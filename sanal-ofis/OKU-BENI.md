@@ -16,9 +16,19 @@ Gerekenler: ücretli Claude hesabı (Pro, Max, Team vb.), internet, Windows 10 (
 4. Masaüstünde **FootbalLab Ofis Paneli** simgesini de açın.
 5. Ofis penceresine yazın: `/ofis Hafta sonu deneme antrenmanı için Instagram gönderisi hazırla`
 
+## Ekip ve örnek komutlar
+| Çalışan | Örnek |
+|---|---|
+| Koordinatör | `/ofis Bu haftanın iş planını çıkar` |
+| Teknik Sorumlu | `/ofis 10 yaş için 6 haftalık program hazırla` |
+| Antrenör | `/ofis 8 yaş için cumartesi seans planı yaz` |
+| Kayıt Elemanı | `/ofis Deneme dersi soran veliye cevap hazırla` |
+| Muhasebeci | `/ofis Gecikmiş aidat için nazik bir hatırlatma metni yaz` |
+| Malzemeci | `/ofis Cumartesi antrenmanı için malzeme listesi çıkar` |
+
 ## İşe başlamadan doldurun
 `C:\Users\<adınız>\FootbalLab-Ofis\bilgi` klasöründeki `okul.md` ve `ucretler-ve-saatler.md`
-dosyalarını Not Defteri ile açıp `[teyit]` yazan yerleri doldurun. Doldurmazsanız ofis fiyat ve saat uydurmaz, `[teyit]` yazar.
+(malzeme stoku için `malzeme.md`) dosyalarını Not Defteri ile açıp `[teyit]` yazan yerleri doldurun. Doldurmazsanız ofis fiyat ve saat uydurmaz, `[teyit]` yazar.
 
 ## Bilinmesi gerekenler
 - Hazır taslaklar `taslaklar` klasörüne gelir.

@@ -12,7 +12,7 @@ try {
     }
     $ad = [string]$olay.agent_type
     switch ($olay.hook_event_name) {
-      "UserPromptSubmit" { $durum["yonetici"] = 1 }
+      "UserPromptSubmit" { $durum["koordinator"] = 1 }
       "Stop"             { $durum = @{} }
       "SubagentStart"    { if ($ad) { $durum[$ad] = 1 + [int]$durum[$ad] } }
       "SubagentStop"     { if ($ad) { $durum[$ad] = [Math]::Max(0, [int]$durum[$ad] - 1) } }

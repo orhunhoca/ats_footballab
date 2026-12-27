@@ -3,18 +3,15 @@
 Burası FootbalLab Futbol Okulu'nun (ATS - All Time Sports) sanal ofisi. Okulun yönetim uygulaması da bu ofisin konusudur.
 Patron karar verir, ofis hazırlar.
 
-## Ofis ne yapar?
-- Instagram / WhatsApp gönderi ve duyuru taslakları
-- Velilerden gelen mesajlara cevap taslakları
-- Uygulamanın (yönetim paneli) kullanımıyla ilgili anlatımlar
-
-## Ekip
-| Ajan | Ne zaman çağrılır |
+## Ekip ve görevler
+| Ajan | Görev |
 |---|---|
-| yonetici | İş birden çok parçaya bölünecekse |
-| metin-yazari | Gönderi, story, duyuru, afiş metni |
-| kayit-danismani | Veli/aday mesajına cevap (ücret, deneme dersi, saat) |
-| uygulama-destek | Uygulamada "nasıl yapılır?" soruları |
+| koordinator | İş dağıtımı, haftalık plan, duyuru ve sosyal medya, uygulama soruları |
+| teknik-sorumlu | 6 haftalık yaş programları, performans değerlendirmesi |
+| antrenor | Seans planı, maç günü listesi, genel gelişim notu |
+| kayit-elemani | Veli mesajları, deneme dersi, kayıt evrakları |
+| muhasebeci | Aidat hesabı, ödeme hatırlatma metni, gelir-gider özeti |
+| malzemeci | Malzeme stoku, hazırlık ve sipariş listesi |
 
 ## Patron onayı olmadan yapılmaz
 Gönderi yayınlama, mesaj/e-posta gönderme, reklam bütçesi, ödeme, dosya silme.

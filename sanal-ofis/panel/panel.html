@@ -46,14 +46,18 @@ code{flex:1;min-width:220px;background:#000a;border-radius:8px;padding:10px;font
 <script>
 const $=id=>document.getElementById(id);
 const ekip=[
- {id:"yonetici",ad:"Teknik Direktör",oda:"Yönetim Kulübesi",r:"#ffd84d",no:"10",
-  a:"İşi parçalara böler, ekibe dağıtır, sonucu toplar.",k:"/ofis Yaz okulu kayıtları için duyuru ve gelen sorulara cevap taslağı hazırla"},
- {id:"metin-yazari",ad:"Metin Yazarı",oda:"Basın Odası",r:"#ff7ac6",no:"7",
-  a:"Gönderi, story, duyuru ve afiş metni taslağı yazar.",k:"/ofis Hafta sonu maçı için Instagram gönderi metni yaz"},
- {id:"kayit-danismani",ad:"Kayıt Danışmanı",oda:"Kayıt Masası",r:"#5ee7ff",no:"9",
-  a:"Velilerden gelen mesajlara cevap taslağı yazar; göndermez.",k:"/ofis Bir veli 'aidat ne kadar, deneme dersi var mı?' diye yazdı, cevap taslağı hazırla"},
- {id:"uygulama-destek",ad:"Uygulama Destek",oda:"Analiz Odası",r:"#8dff8a",no:"6",
-  a:"Yönetim uygulamasında neyin nerede yapıldığını anlatır.",k:"/ofis Antrenörler için gruba öğrenci atama adımlarını anlat"}];
+ {id:"koordinator",ad:"Koordinatör",oda:"Yönetim Kulübesi",r:"#ffd84d",no:"10",
+  a:"İşleri dağıtır; haftalık plan, duyuru, sosyal medya ve uygulama soruları.",k:"/ofis Bu haftanın iş planını çıkar"},
+ {id:"teknik-sorumlu",ad:"Teknik Sorumlu",oda:"Analiz Odası",r:"#8dff8a",no:"8",
+  a:"Yaş gruplarının 6 haftalık programını ve performans değerlendirmesini hazırlar.",k:"/ofis 10 yaş için 6 haftalık program hazırla"},
+ {id:"antrenor",ad:"Antrenör",oda:"Soyunma Odası",r:"#ff9d4d",no:"4",
+  a:"Seans planı ve maç günü kontrol listesi yazar.",k:"/ofis 8 yaş için cumartesi seans planı yaz"},
+ {id:"kayit-elemani",ad:"Kayıt Elemanı",oda:"Kayıt Masası",r:"#5ee7ff",no:"9",
+  a:"Veli mesajlarına cevap, deneme dersi ve kayıt evraklarını takip eder.",k:"/ofis Deneme dersi soran veliye cevap hazırla"},
+ {id:"muhasebeci",ad:"Muhasebeci",oda:"Muhasebe",r:"#ff7ac6",no:"5",
+  a:"Aidat hesabı, ödeme hatırlatma metni ve gelir-gider özeti hazırlar.",k:"/ofis Gecikmiş aidat için nazik bir hatırlatma metni yaz"},
+ {id:"malzemeci",ad:"Malzemeci",oda:"Malzeme Deposu",r:"#c9a7ff",no:"1",
+  a:"Top, yelek, forma stokunu izler; hazırlık ve sipariş listesi çıkarır.",k:"/ofis Cumartesi antrenmanı için malzeme listesi çıkar"}];
 const S=32,C=.866;
 const P=(x,y,z=0)=>[(x-y)*C*S,(x+y)*.5*S-z*S];
 const yuz=(n,f,e="")=>`<polygon points="${n.map(p=>P(...p).map(v=>v.toFixed(1)).join()).join(" ")}" fill="${f}" ${e}/>`;
@@ -69,11 +73,15 @@ const futbolcu=(x,y,r,no)=>{const[a,b]=P(x,y);return`<g transform="translate(${a
 <circle cy="-72" r="12" fill="#f1c7a3"/><path d="M-12-73c1-17 23-17 24 0-7-6-17-6-24 0z" fill="#3b2415"/>
 <text y="-40" font-size="12" font-weight="800" text-anchor="middle" fill="#10233f">${no}</text></g></g>`};
 const top_=(x,y)=>{const[a,b]=P(x,y);return`<g transform="translate(${a} ${b})"><g class="top"><circle cy="-8" r="9" fill="#fff"/><path d="M0-13l5 4-2 6h-6l-2-6z" fill="#111"/></g></g>`};
+const nokta=(p,r,f)=>{const[x,y]=P(...p);return`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="#10233f" stroke-width="1.5"/>`};
+const raf=(x,y)=>kutu(x+.3,y+2,0,.6,2.6,.1,"#b4834b","#93683a","#d7a86e");
 const esya={
- "yonetici":(x,y)=>kutu(x+.4,y+2.2,0,.5,2,1.6,"#e9eef6","#c3ccda","#aab5c8")+cizgi([x+.9,y+2.5,1.3],[x+.9,y+3.9,.5],"#d33",3)+cizgi([x+.9,y+2.5,.5],[x+.9,y+3.9,1.3],"#10233f",3),
- "metin-yazari":(x,y)=>kutu(x+.4,y+2,0,.8,.8,.9,"#444b5c","#2c3140","#1f2330")+kutu(x+.5,y+2.1,.9,.6,.6,.5,"#666f85","#4a5164","#363c4c")+kutu(x+.4,y+3.6,0,.8,1.2,.7,"#ff7ac6","#c8569a","#a44480"),
- "kayit-danismani":(x,y)=>kutu(x+.4,y+2,0,.7,2.6,.8,"#d7a86e","#b4834b","#93683a")+kutu(x+.55,y+2.3,.8,.35,.35,.35,"#5ee7ff","#3bb4ca","#2c93a6")+kutu(x+.55,y+3.4,.8,.35,.6,.12,"#fff","#ddd","#bbb"),
- "uygulama-destek":(x,y)=>kutu(x+.3,y+2,0,.5,.8,2,"#2c3140","#1f2330","#161925")+[.4,.9,1.4].map(z=>cizgi([x+.8,y+2.1,z],[x+.8,y+2.6,z],"#8dff8a",3)).join("")+kutu(x+.3,y+3.2,0,.5,.8,2,"#2c3140","#1f2330","#161925")};
+ "koordinator":(x,y)=>kutu(x+.4,y+2.2,0,.5,2,1.6,"#e9eef6","#c3ccda","#aab5c8")+cizgi([x+.9,y+2.5,1.3],[x+.9,y+3.9,.5],"#d33",3)+cizgi([x+.9,y+2.5,.5],[x+.9,y+3.9,1.3],"#10233f",3),
+ "teknik-sorumlu":(x,y)=>kutu(x+.3,y+2,0,.4,2.4,1.9,"#2c3140","#1f2330","#161925")+[[2.3,.5],[2.8,.9],[3.3,.7],[3.8,1.4]].map(([v,z])=>cizgi([x+.7,y+v,.3],[x+.7,y+v,z],"#8dff8a",7)).join(""),
+ "antrenor":(x,y)=>[[.8,2.4],[1.2,3.3],[.8,4.2]].map(([a,b])=>{const[px,py]=P(x+a,y+b);return`<path d="M${px-10} ${py}L${px} ${py-24}L${px+10} ${py}Z" fill="#ff7a1a"/><path d="M${px-6} ${py-9}h12" stroke="#fff" stroke-width="3"/>`}).join(""),
+ "kayit-elemani":(x,y)=>kutu(x+.4,y+2,0,.7,2.6,.8,"#d7a86e","#b4834b","#93683a")+kutu(x+.55,y+2.3,.8,.35,.35,.35,"#5ee7ff","#3bb4ca","#2c93a6")+kutu(x+.55,y+3.4,.8,.35,.6,.12,"#fff","#ddd","#bbb"),
+ "muhasebeci":(x,y)=>kutu(x+.3,y+2,0,.9,1.1,1.2,"#596275","#444b5c","#6d768a")+nokta([x+1.2,y+2.55,.65],7,"#ffd84d")+[0,1,2,3].map(i=>nokta([x+1,y+3.9,.1+i*.13],8,"#ffd84d")).join(""),
+ "malzemeci":(x,y)=>[.1,.9,1.7].map(z=>kutu(x+.3,y+2,z,.6,2.6,.1,"#b4834b","#93683a","#d7a86e")).join("")+[.45,1.25].flatMap(z=>[2.4,3.1,3.8].map(v=>nokta([x+.8,y+v,z],9,"#fff"))).join("")};
 function etiket(c,x,y){
   return`<g class="oda" id="e-${c.id}" style="--r:${c.r}">${yazi([x+5.6,y+5.6,.2],c.ad,17,"#07101f",c.r)}
   <g transform="translate(0 28)">${yazi([x+5.6,y+5.6,.2],c.oda,12,"#fff","#000c")}</g>
@@ -97,7 +105,7 @@ function oda(c,x,y){
   ${yuz([[x,y+d,0],[x+2.4,y+d,0],[x+2.4,y+d,.9],[x,y+d,.9]],camS,kenar)}${yuz([[x+w,y,0],[x+w,y+d,0],[x+w,y+d,.9],[x+w,y,.9]],camS,kenar)}
   </g></g>`;
 }
-const G=19.6,H=18.4;
+const G=28,H=17.9;
 let s=kutu(-1,-1,-1,G+2,H+2,1,"#10233f","#0a1730","#071126");
 for(let i=0;i<10;i++)s+=zemin(i*G/10,0,G/10,H,i%2?"#1f8a43":"#1a7a3b");
 s+=zemin(.3,.3,G-.6,H-.6,"none",'stroke="#fff" stroke-width="3"')+cizgi([G/2,.3,0],[G/2,H-.3,0],"#fff",3);
@@ -108,11 +116,12 @@ for(const[r,i] of [...tribun].reverse())s+=kutu(.5,-1.9-i*.7,-1,G-1,.7,1.4+i*.5,
 s+=kutu(G/2-5.5,-3.6,0,.2,.2,2.6,"#777","#555","#444")+kutu(G/2+5.3,-3.6,0,.2,.2,2.6,"#777","#555","#444")+kutu(G/2-6,-3.5,2.6,12,.2,1.4,"#0b1220","#1b2c4d","#24365c");
 const[px,py]=P(G/2,-3.3,3.05);
 s+=`<text transform="translate(${px} ${py}) matrix(.866 .5 0 1 0 0)" font-size="22" font-weight="800" text-anchor="middle" fill="#ffd84d">FOOTBALLAB FUTBOL OKULU</text>`;
-const yer=[[1,1],[11.6,1],[1,11],[11.6,11]],sira=["yonetici","metin-yazari","kayit-danismani","uygulama-destek"];
+const yer=[[1,1],[10.5,1],[1,10.5],[20,1],[10.5,10.5],[20,10.5]];
+const sira=["koordinator","teknik-sorumlu","antrenor","kayit-elemani","muhasebeci","malzemeci"];
 const kale=(x)=>[H/2-1.6,H/2+1.6].map(y=>cizgi([x,y,0],[x,y,1.6],"#fff",5)).join("")+cizgi([x,H/2-1.6,1.6],[x,H/2+1.6,1.6],"#fff",5);
 s+=kale(.3)+kale(G-.3);
-for(const i of [0,1,2,3])s+=oda(ekip.find(e=>e.id===sira[i]),...yer[i]);
-for(const i of [0,1,2,3])s+=etiket(ekip.find(e=>e.id===sira[i]),...yer[i]);
+for(const i of yer.keys())s+=oda(ekip.find(e=>e.id===sira[i]),...yer[i]);
+for(const i of yer.keys())s+=etiket(ekip.find(e=>e.id===sira[i]),...yer[i]);
 const sol=P(-1,H+1)[0]-10,sag=P(G+1,-1)[0]+10,ust=Math.min(P(1,1,4)[1]-30,P(G/2-6,-3.5,4)[1]-10),alt=P(G+1,H+1,-1)[1]+20;
 $("sahne").innerHTML=`<svg viewBox="${sol} ${ust} ${sag-sol} ${alt-ust}">${s}</svg>`;
 for(const c of ekip){
