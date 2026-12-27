@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FootbalLab Sanal Ofis</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:radial-gradient(circle at 50% -10%,#1d3b6e,#07101f 70%);color:#fff;min-height:100vh;padding:18px}
+header{display:flex;align-items:center;gap:16px;max-width:1100px;margin:0 auto 16px;flex-wrap:wrap}
+header img{height:54px;border-radius:10px;background:#fff;padding:4px 8px}
+h1{font-size:22px}header p{opacity:.7;font-size:13px}
+.skor{margin-left:auto;background:#000a;border:2px solid #ffffff30;border-radius:10px;padding:8px 18px;text-align:center}
+.skor b{display:block;font-size:28px;color:#ffd84d;font-variant-numeric:tabular-nums}.skor span{font-size:11px;letter-spacing:2px;opacity:.7}
+.saha{position:relative;max-width:1100px;margin:0 auto;border:4px solid #fff;border-radius:18px;padding:26px;
+ background:repeating-linear-gradient(90deg,#1f8a43 0 10%,#1a7a3b 10% 20%);box-shadow:0 30px 60px #0008,0 0 0 10px #10233f}
+.saha:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:3px solid #ffffff90}
+.saha:after{content:"";position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px;border:3px solid #ffffff90;border-radius:50%}
+.odalar{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:70px 130px}
+.oda{cursor:pointer;background:#081426d9;border:2px solid #ffffff45;border-radius:16px;padding:14px;text-align:center;color:#fff;font:inherit;transition:.25s}
+.oda:hover,.oda:focus-visible{transform:translateY(-4px);border-color:var(--r)}
+.oda svg{width:120px;height:120px}
+.oda h2{font-size:17px}.oda small{display:block;opacity:.65;font-size:12px}
+.etiket{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:99px;font-size:12px;background:#ffffff1c}
+.top{opacity:0}
+.oda.calisiyor{border-color:var(--r);box-shadow:0 0 30px var(--r)}
+.oda.calisiyor .etiket{background:var(--r);color:#07101f;font-weight:700}
+.oda.calisiyor .top{opacity:1;animation:sek .55s ease-in infinite alternate}
+.oda.calisiyor .oyuncu{animation:kos .55s ease-in-out infinite alternate}
+@keyframes sek{to{transform:translateY(-34px) rotate(180deg)}}
+@keyframes kos{to{transform:translateY(-6px)}}
+.top{transform-box:fill-box;transform-origin:center}
+.kart{max-width:1100px;margin:26px auto 0;background:#ffffff12;border-radius:14px;padding:16px 18px}
+.kart h3{margin-bottom:6px}.kart p{opacity:.8;font-size:14px;margin-bottom:10px}
+.komut{display:flex;gap:8px;flex-wrap:wrap}
+code{flex:1;min-width:220px;background:#000a;border-radius:8px;padding:10px;font-size:13px;user-select:all}
+.kart button{border:0;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer;background:#ffd84d;color:#10233f}
+@media(max-width:640px){.odalar{grid-template-columns:1fr;gap:18px}.saha:before,.saha:after{display:none}.saha{padding:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="FootbalLab">
+  <div><h1>FootbalLab Sanal Ofis</h1><p>ATS - All Time Sports · Futbol Okulu</p></div>
+  <div class="skor"><b id="skor">0</b><span>SAHADA</span></div>
+</header>
+<main class="saha"><div class="odalar" id="odalar"></div></main>
+<section class="kart">
+  <h3 id="kb">Bir odaya tıklayın</h3>
+  <p id="ka">Komutu kopyalayıp ofis penceresine yapıştırın. Çalışan işe başlayınca odası ışır.</p>
+  <div class="komut"><code id="kk">/ofis Bu hafta sonu deneme antrenmanı için Instagram gönderisi hazırla</code><button id="kopyala">Kopyala</button></div>
+</section>
+<script>
+const ekip=[
+ {id:"yonetici",ad:"Teknik Direktör",oda:"Yönetim Kulübesi",r:"#ffd84d",no:"10",
+  a:"İşi parçalara böler, ekibe dağıtır, sonucu toplar.",k:"/ofis Yaz okulu kayıtları için duyuru ve gelen sorulara cevap taslağı hazırla"},
+ {id:"metin-yazari",ad:"Metin Yazarı",oda:"Basın Odası",r:"#ff7ac6",no:"7",
+  a:"Gönderi, story, duyuru ve afiş metni taslağı yazar.",k:"/ofis Hafta sonu maçı için Instagram gönderi metni yaz"},
+ {id:"kayit-danismani",ad:"Kayıt Danışmanı",oda:"Kayıt Masası",r:"#5ee7ff",no:"9",
+  a:"Velilerden gelen mesajlara cevap taslağı yazar; göndermez.",k:"/ofis Bir veli 'aidat ne kadar, deneme dersi var mı?' diye yazdı, cevap taslağı hazırla"},
+ {id:"uygulama-destek",ad:"Uygulama Destek",oda:"Analiz Odası",r:"#8dff8a",no:"6",
+  a:"Yönetim uygulamasında neyin nerede yapıldığını anlatır.",k:"/ofis Antrenörler için gruba öğrenci atama adımlarını anlat"}];
+const oyuncu=(r,no)=>`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="54" cy="110" rx="30" ry="5" fill="#0006"/>
+<g class="oyuncu"><rect x="42" y="82" width="9" height="24" rx="4" fill="#f1c7a3"/><rect x="59" y="82" width="9" height="24" rx="4" fill="#f1c7a3"/>
+<rect x="39" y="72" width="32" height="16" rx="5" fill="#10233f"/><path d="M38 44h34l14 14-9 8-7-7v17H40V59l-7 7-9-8z" fill="${r}"/>
+<circle cx="55" cy="29" r="15" fill="#f1c7a3"/><path d="M40 27c1-20 29-20 30 0-8-7-22-7-30 0z" fill="#3b2415"/>
+<circle cx="50" cy="31" r="2" fill="#222"/><circle cx="61" cy="31" r="2" fill="#222"/>
+<text x="55" y="65" font-size="15" font-weight="800" text-anchor="middle" fill="#10233f">${no}</text></g>
+<g class="top"><circle cx="96" cy="100" r="10" fill="#fff"/><path d="M96 95l5 4-2 6h-6l-2-6z" fill="#111"/></g></svg>`;
+const odalar=document.getElementById("odalar"),$=id=>document.getElementById(id);
+for(const c of ekip){
+  const b=document.createElement("button");b.className="oda";b.id="o-"+c.id;b.style.setProperty("--r",c.r);
+  b.innerHTML=oyuncu(c.r,c.no)+`<h2>${c.ad}</h2><small>${c.oda}</small><span class="etiket">Yedek kulübesinde</span>`;
+  b.onclick=()=>{$("kb").textContent=c.ad+" · "+c.oda;$("ka").textContent=c.a;$("kk").textContent=c.k};
+  odalar.appendChild(b);
+}
+function ciz(){
+  const d=window.OFIS_DURUM||{};let n=0;
+  for(const c of ekip){const on=d[c.id]>0,e=$("o-"+c.id);if(on)n++;e.classList.toggle("calisiyor",on);
+    e.querySelector(".etiket").textContent=on?"Sahada, çalışıyor":"Yedek kulübesinde"}
+  $("skor").textContent=n;
+}
+function yenile(){
+  const s=document.createElement("script");s.src="durum.js?t="+Date.now();
+  s.onload=()=>{s.remove();ciz()};s.onerror=()=>s.remove();document.body.appendChild(s);
+}
+$("kopyala").onclick=e=>{
+  const t=$("kk").textContent,bitti=()=>{e.target.textContent="Kopyalandı";setTimeout(()=>e.target.textContent="Kopyala",1500)};
+  navigator.clipboard?navigator.clipboard.writeText(t).then(bitti,()=>{}):0;
+};
+ciz();yenile();setInterval(yenile,2000);
+</script>
+</body>
+</html>

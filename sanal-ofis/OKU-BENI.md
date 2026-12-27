@@ -1,0 +1,27 @@
+# FootbalLab Sanal Ofis: Kurulum (Windows 10)
+
+Gerekenler: ücretli Claude hesabı (Pro, Max, Team vb.), internet, Windows 10 (1809 ya da üstü).
+
+## Kurulum
+1. `FootbalLab-Ofis.zip` dosyasını bilgisayara indirin.
+2. Dosyaya sağ tıklayın > **Tümünü Ayıkla** > **Ayıkla**.
+3. Açılan klasörde **KUR** (KUR.bat) dosyasına çift tıklayın.
+   - "Windows bilgisayarınızı korudu" çıkarsa: **Ek bilgi** > **Yine de çalıştır**.
+4. "Kurulum bitti" yazısını görünce pencereyi kapatın.
+
+## İlk açılış
+1. Masaüstünde **FootbalLab Ofis** simgesine çift tıklayın.
+2. Açılan tarayıcıda Claude hesabınızla giriş yapın.
+3. "Bu klasöre güveniyor musunuz?" sorusuna **Evet** deyin.
+4. Masaüstünde **FootbalLab Ofis Paneli** simgesini de açın.
+5. Ofis penceresine yazın: `/ofis Hafta sonu deneme antrenmanı için Instagram gönderisi hazırla`
+
+## İşe başlamadan doldurun
+`C:\Users\<adınız>\FootbalLab-Ofis\bilgi` klasöründeki `okul.md` ve `ucretler-ve-saatler.md`
+dosyalarını Not Defteri ile açıp `[teyit]` yazan yerleri doldurun. Doldurmazsanız ofis fiyat ve saat uydurmaz, `[teyit]` yazar.
+
+## Bilinmesi gerekenler
+- Hazır taslaklar `taslaklar` klasörüne gelir.
+- Ofis mesaj göndermez, yayın yapmaz, uygulamaya ve veritabanına bağlanmaz.
+- Dosyalara öğrenci ya da veli bilgisi yazmayın.
+- Her iş Claude kullanım hakkınızdan düşer.

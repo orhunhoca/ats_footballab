@@ -1,0 +1,4 @@
+taslaklar/*
+!taslaklar/OKU.txt
+panel/durum.js
+panel/durum.json
