@@ -809,6 +809,24 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_audit: {
+        Row: {
+          id: string
+          payment_id: string
+          student_id: string | null
+          student_name: string | null
+          branch_id: string | null
+          action: string
+          old_row: Json
+          new_row: Json | null
+          changed_by: string | null
+          changed_by_name: string | null
+          changed_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       payment_history: {
         Row: {
           bank_account_id: string | null
@@ -1096,6 +1114,7 @@ export type Database = {
           created_at: string | null
           email: string | null
           full_name: string | null
+          must_change_password: boolean
           id: string
           role: string | null
           updated_at: string | null
@@ -1114,6 +1133,7 @@ export type Database = {
           created_at?: string | null
           email?: string | null
           full_name?: string | null
+          must_change_password?: boolean
           id?: string
           role?: string | null
           updated_at?: string | null
@@ -1997,6 +2017,7 @@ export type Database = {
         Returns: {
           parent_user_id: string
           full_name: string | null
+          must_change_password?: boolean
           email: string | null
           relation: string | null
           linked_at: string

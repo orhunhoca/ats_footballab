@@ -20,6 +20,17 @@ interface CreatePaymentData {
   bankAccountId?: string | null;
 }
 
+export interface PaymentCorrection {
+  amount: number;
+  paymentMethod: string;
+  paymentType: string;
+  /** ISO tarih-saat */
+  paymentDate: string;
+  bankAccountId?: string | null;
+  installmentNumber?: number | null;
+  notes?: string | null;
+}
+
 export const paymentService = {
   /**
    * Create a new payment record
@@ -45,9 +56,7 @@ export const paymentService = {
       throw error;
     }
 
-    // Update student payment status if this completes their payment
-    await this.updateStudentPaymentStatus(data.studentId);
-
+    // Öğrencinin ödeme durumu (Ödendi / Kısmi Ödeme / Bekliyor) veritabanı trigger'ıyla güncellenir
     return payment;
   },
 
@@ -91,72 +100,6 @@ export const paymentService = {
     }
 
     return data || [];
-  },
-
-  /**
-   * Update student payment status based on their payment history
-   */
-  async updateStudentPaymentStatus(studentId: string) {
-    // Get student details
-    const { data: student, error: studentError } = await supabase
-      .from("students")
-      .select("payment_amount, registration_end_date")
-      .eq("id", studentId)
-      .single();
-
-    if (studentError) {
-      console.error("Error fetching student:", studentError);
-      return;
-    }
-
-    // Get total paid amount
-    const { data: payments } = await supabase
-      .from("payment_history")
-      .select("amount")
-      .eq("student_id", studentId);
-
-    const totalPaid = payments?.reduce((sum, p) => sum + (p.amount || 0), 0) || 0;
-
-    // Determine payment status
-    let status = "pending";
-    const now = new Date();
-    const endDate = student.registration_end_date ? new Date(student.registration_end_date) : null;
-
-    if (totalPaid >= (student.payment_amount || 0)) {
-      status = "paid";
-    } else if (endDate && endDate < now) {
-      status = "overdue";
-    }
-
-    // Update student payment status
-    await supabase
-      .from("students")
-      .update({ payment_status: status })
-      .eq("id", studentId);
-  },
-
-  /**
-   * Get students with upcoming payment reminders (15 days before due date)
-   */
-  async getUpcomingPaymentReminders() {
-    const now = new Date();
-    const reminderDate = new Date();
-    reminderDate.setDate(reminderDate.getDate() + 15);
-
-    const { data: students, error } = await supabase
-      .from("students")
-      .select("*, father_phone, mother_phone")
-      .eq("payment_status", "pending")
-      .not("registration_end_date", "is", null)
-      .lte("registration_end_date", reminderDate.toISOString())
-      .gte("registration_end_date", now.toISOString());
-
-    if (error) {
-      console.error("Error fetching payment reminders:", error);
-      throw error;
-    }
-
-    return students || [];
   },
 
   /**
@@ -208,30 +151,71 @@ export const paymentService = {
     }
   },
 
-  /**
-   * Delete a payment record
-   */
-  async deletePayment(paymentId: string) {
-    const { data: payment } = await supabase
+  /** Yanlış girilen ödemeyi düzeltir (öğrenci değiştirilemez). Eski hâli payment_audit'e yazılır. */
+  async updatePayment(paymentId: string, data: PaymentCorrection) {
+    const { data: rows, error } = await supabase
       .from("payment_history")
-      .select("student_id")
+      .update({
+        amount: data.amount,
+        payment_method: data.paymentMethod,
+        payment_type: data.paymentType,
+        payment_date: data.paymentDate,
+        bank_account_id: data.bankAccountId ?? null,
+        installment_number: data.installmentNumber ?? null,
+        notes: data.notes ?? null,
+        updated_at: new Date().toISOString(),
+      })
       .eq("id", paymentId)
-      .single();
+      .select("id");
+    if (error) throw error;
+    if (!rows?.length) throw new Error("Ödeme bulunamadı ya da düzeltme yetkiniz yok.");
+  },
 
-    const { error } = await supabase
+  /** Yanlış girilen ödemeyi siler; silinen kayıt payment_audit'te kalır. Borç ve durum kendiliğinden güncellenir. */
+  async deletePayment(paymentId: string) {
+    const { data: rows, error } = await supabase
       .from("payment_history")
       .delete()
-      .eq("id", paymentId);
+      .eq("id", paymentId)
+      .select("student_id, payment_type");
+    if (error) throw error;
+    if (!rows?.length) throw new Error("Ödeme bulunamadı ya da silme yetkiniz yok.");
 
-    if (error) {
-      console.error("Error deleting payment:", error);
-      throw error;
+    // Silinen, öğrencinin tek kıyafet ödemesiyse karttaki "kıyafet ödendi" işareti de kalkar
+    const { student_id, payment_type } = rows[0];
+    if (payment_type === "summer_clothing" || payment_type === "winter_clothing") {
+      const { count, error: countError } = await supabase
+        .from("payment_history")
+        .select("id", { count: "exact", head: true })
+        .eq("student_id", student_id)
+        .eq("payment_type", payment_type);
+      if (!countError && count === 0) {
+        await supabase
+          .from("students")
+          .update(payment_type === "summer_clothing" ? { summer_clothing_paid: false, clothing_payment_status: "Ödenmedi" } : { winter_clothing_paid: false, clothing_payment_status: "Ödenmedi" })
+          .eq("id", student_id);
+      }
     }
+  },
 
-    // Recalculate student payment status
-    if (payment?.student_id) {
-      await this.updateStudentPaymentStatus(payment.student_id);
-    }
+  /** Son düzeltme/silme kayıtları (yalnız yönetim) */
+  async getPaymentAudit(branchId?: string | null) {
+    let query = supabase.from("payment_audit").select("*").order("changed_at", { ascending: false }).limit(100);
+    if (branchId) query = query.eq("branch_id", branchId);
+    const { data, error } = await query;
+    if (error) throw error;
+    return data ?? [];
+  },
+
+  /** iyzico ile alınmış ödemeler (elle değiştirilemez) ve bekleyen online bağlantı sayısı */
+  async getOnlinePaymentInfo(): Promise<{ lockedIds: Set<string>; activeLinks: number }> {
+    const { data, error } = await supabase.from("online_payments").select("payment_history_id, status, expires_at");
+    if (error) throw error;
+    const now = new Date().toISOString();
+    return {
+      lockedIds: new Set((data ?? []).map((r) => r.payment_history_id).filter((v): v is string => !!v)),
+      activeLinks: (data ?? []).filter((r) => r.status === "pending" && r.expires_at > now).length,
+    };
   },
 
   // Create online payment link

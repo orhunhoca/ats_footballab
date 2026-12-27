@@ -17,6 +17,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showForgot, setShowForgot] = useState(false);
 
   const [parentSignupOpen, setParentSignupOpen] = useState(false);
   useEffect(() => {
@@ -30,7 +31,8 @@ export default function LoginPage() {
 
     try {
       await authService.signIn(email, password);
-      router.push("/");
+      const profile = await authService.getCurrentUser();
+      router.push(profile?.must_change_password ? "/hesabim" : "/");
     } catch (err) {
       console.error("Login error:", err);
       setError("Giriş başarısız. E-posta ve şifrenizi kontrol edin.");
@@ -93,6 +95,16 @@ export default function LoginPage() {
               )}
             </Button>
           </form>
+          <div className="mt-4 text-center text-sm">
+            <button type="button" className="font-medium text-emerald-700 underline" onClick={() => setShowForgot(!showForgot)}>
+              Şifremi unuttum
+            </button>
+            {showForgot && (
+              <p className="mt-2 rounded-md bg-emerald-50 p-3 text-left text-emerald-900">
+                Okulun adminine haber verin; size geçici bir şifre versin. Geçici şifreyle girince kendi yeni şifrenizi belirlersiniz.
+              </p>
+            )}
+          </div>
           {parentSignupOpen && (
             <p className="mt-4 text-center text-sm text-gray-600">
               Veli misiniz?{" "}

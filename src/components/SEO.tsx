@@ -1,7 +1,7 @@
 import Head from 'next/head';
+import { SITE_URL } from "@/lib/siteUrl";
 
 // Sosyal medya/WhatsApp önizlemeleri göreli adresleri okuyamaz; görsel adresi mutlak olmalı.
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://alltimesports.vercel.app").replace(/\/$/, "");
 const DEFAULT_OG_IMAGE = "/og-image.jpg";
 
 function absoluteUrl(path: string): string {

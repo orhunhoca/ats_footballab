@@ -216,6 +216,44 @@ export const authService = {
   },
 
   /**
+   * Kullanıcının kendi şifresini değiştirir. `current` verilirse önce doğrulanır.
+   * Şifre değişince veritabanı "ilk girişte şifre belirle" işaretini kendisi kaldırır.
+   */
+  async changeOwnPassword(next: string, current?: string) {
+    if (current !== undefined) {
+      const { data } = await supabase.auth.getUser();
+      const email = data.user?.email;
+      if (!email) throw new Error("Oturum bulunamadı. Yeniden giriş yapın.");
+      const { error: checkError } = await supabase.auth.signInWithPassword({ email, password: current });
+      if (checkError) {
+        throw new Error(/invalid/i.test(checkError.message) ? "Mevcut şifre yanlış." : "Mevcut şifre doğrulanamadı. Biraz sonra tekrar deneyin.");
+      }
+    }
+    const { error } = await supabase.auth.updateUser({ password: next });
+    if (error) {
+      const code = (error as { code?: string }).code;
+      if (code === "same_password" || /different from the old/i.test(error.message)) throw new Error("Yeni şifre eskisinden farklı olmalıdır.");
+      if (code === "weak_password") throw new Error("Bu şifre çok zayıf. Daha uzun ve tahmin edilmesi zor bir şifre seçin.");
+      if (code === "reauthentication_needed") throw new Error("Güvenlik için çıkış yapıp yeniden girin, sonra tekrar deneyin.");
+      throw new Error("Şifre değiştirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.");
+    }
+  },
+
+  /** Admin: başka bir kullanıcıya geçici şifre verir (sunucuda yetki kontrolü yapılır) */
+  async resetUserPassword(userId: string, password: string) {
+    const { data, error } = await supabase.functions.invoke("admin-reset-password", { body: { userId, password } });
+    if (error || !data?.success) {
+      let message = data?.error as string | undefined;
+      try {
+        message = message ?? (await (error as { context?: Response } | null)?.context?.json())?.error;
+      } catch {
+        // yanıt gövdesi okunamadı
+      }
+      throw new Error(message || "Geçici şifre verilemedi. Tekrar deneyin.");
+    }
+  },
+
+  /**
    * Update user password
    */
   async updatePassword(newPassword: string) {
@@ -243,7 +281,7 @@ export const authService = {
   async sendPasswordResetEmail(email: string) {
     try {
       const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/settings?tab=security`, // Yönlendirilecek sayfa
+        redirectTo: `${window.location.origin}/hesabim`,
       });
 
       if (error) {

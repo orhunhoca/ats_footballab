@@ -1,3 +1,4 @@
+import { localDate } from "@/lib/date";
 import { useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -82,7 +83,7 @@ export function CameraMeasureDialog({ open, onOpenChange, student, testProtocols
       await performanceService.createPerformanceTest({
         student_id: student.id,
         test_protocol_id: protocol.id,
-        test_date: new Date().toISOString().slice(0, 10),
+        test_date: localDate(),
         value: num,
         unit: protocol.unit,
         notes: `Kamera ile ölçüldü, antrenör onaylı. ${result.method}.${edited ? ` Otomatik ölçüm ${result.value} ${protocol.unit}, onaylanan değer düzeltildi.` : ""}`,

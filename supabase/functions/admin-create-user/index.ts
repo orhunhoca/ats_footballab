@@ -66,6 +66,8 @@ serve(async (req) => {
         email,
         full_name: fullName || email,
         role: newRole,
+        // Geçici şifreyi admin belirledi: kullanıcı ilk girişte kendi şifresini belirler
+        must_change_password: true,
       });
 
     if (profileError) {

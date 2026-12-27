@@ -1,3 +1,4 @@
+import { localDate } from "@/lib/date";
 import { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -27,7 +28,7 @@ type RowResult = { status: "sending" | "ok" | "error"; error?: string };
 const RESEND_BLOCK_DAYS = 7;
 const PAID_STATUSES = ["paid", "ödendi"];
 
-const toDateInput = (value?: string | null) => (value ? String(value).slice(0, 10) : new Date().toISOString().slice(0, 10));
+const toDateInput = (value?: string | null) => (value ? String(value).slice(0, 10) : localDate());
 
 export function SendPaymentReminderDialog({ open, onOpenChange, students, payments, balances = {} }: Props) {
   const { toast } = useToast();

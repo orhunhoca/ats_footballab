@@ -1,3 +1,4 @@
+import { generatePassword } from "@/lib/password";
 import { useState, useEffect } from "react";
 import type { Tables } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
@@ -46,12 +47,7 @@ export function CoachForm({ open, onOpenChange, onSuccess, coach }: CoachFormPro
 
   // Cooldown timer
   const generateRandomPassword = () => {
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%";
-    const length = 12;
-    let password = "";
-    for (let i = 0; i < length; i++) {
-      password += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
+    const password = generatePassword();
     setFormData({...formData, password});
     setShowPassword(true);
   };
@@ -244,7 +240,7 @@ export function CoachForm({ open, onOpenChange, onSuccess, coach }: CoachFormPro
           <p className="text-sm text-gray-600 mt-2">
             {coach 
               ? 'Antrenör bilgilerini güncelleyin.' 
-              : 'Geçici şifre ile hesap oluşturulacak. Antrenör ilk girişte şifresini değiştirebilir.'}
+              : 'Geçici şifre ile hesap oluşturulacak. Antrenör ilk girişte kendi şifresini belirler.'}
           </p>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">

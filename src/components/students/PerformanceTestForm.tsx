@@ -1,3 +1,4 @@
+import { localDate } from "@/lib/date";
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,7 @@ export function PerformanceTestForm({ student, testProtocols, onSuccess, onCance
   const [loading, setLoading] = useState(false);
   const [selectedProtocol, setSelectedProtocol] = useState<TestProtocol | null>(null);
   const [formData, setFormData] = useState({
-    test_date: new Date().toISOString().split("T")[0],
+    test_date: localDate(),
     result_value: "",
     notes: "",
   });

@@ -1,3 +1,4 @@
+import { localDate } from "@/lib/date";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -27,7 +28,7 @@ interface Props {
 const money = (n: number | null | undefined) =>
   new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 2 }).format(Number(n || 0));
 const date = (iso: string) => new Date(iso).toLocaleDateString("tr-TR");
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDate();
 
 type Payment = Awaited<ReturnType<typeof paymentService.getStudentPayments>>[number];
 

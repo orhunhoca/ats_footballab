@@ -1,10 +1,11 @@
+import { localDate } from "@/lib/date";
 import { useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PERIOD_LABELS, periodRange, type PeriodKey } from "@/services/reportService";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDate();
 
 /** Dönem durumu + seçici: son 7 gün, bu ay, geçen ay, son 90 gün, özel aralık. */
 export function usePeriod(initial: PeriodKey = "thisMonth") {
