@@ -1,13 +1,12 @@
 import type { PublicCompanyInfo } from "@/services/companyService";
 
 /**
- * Hukuki metinler (KVKK Aydınlatma Metni, Açık Rıza Metni, Çerez Politikası).
+ * Hukuki metinler (KVKK Aydınlatma Metni, Açık Rıza Metni, Çerez Politikası). Sözleşme ve iade metinleri: legalContracts.ts.
  * Şirket bilgileri Ayarlar → Şirket ve Banka bölümünden otomatik gelir; girilmeyen alanlar
  * köşeli parantezle işaretli kalır. Metinler ŞABLONDUR: yayına almadan önce bir avukat/KVKK
- * danışmanı incelemelidir. İnceleme bitince LEGAL_DRAFT = false yapın (sayfadaki "taslak" uyarısı kalkar).
+ * danışmanı incelemelidir. İnceleme bitince admin Ayarlar → Şirket ve Banka'daki kutuyu işaretler (sayfadaki "taslak" uyarısı kalkar).
  */
-export const LEGAL_DRAFT = true;
-export const LEGAL_LAST_UPDATED = "Kasım 2026";
+export const LEGAL_LAST_UPDATED = "Aralık 2026";
 /**
  * KVKK metni sürümü. Metin anlamlı şekilde değişince artırılır; veliler yeni sürümü onaylamadan portala giremez.
  * supabase/functions/_shared/parent.ts içindeki CURRENT_KVKK_VERSION ile AYNI olmalıdır.
@@ -26,7 +25,7 @@ export interface LegalDoc {
   sections: LegalSection[];
 }
 
-const ph = (value: string | null | undefined, label: string) => (value && value.trim() ? value.trim() : `[${label}]`);
+export const ph = (value: string | null | undefined, label: string) => (value && value.trim() ? value.trim() : `[${label}]`);
 
 /** Metinde hâlâ doldurulmamış köşeli parantezli alan var mı? (yayın öncesi uyarı için) */
 export function hasMissingFields(doc: LegalDoc): boolean {
@@ -34,9 +33,10 @@ export function hasMissingFields(doc: LegalDoc): boolean {
   return doc.sections.some((s) => s.blocks.some(scan)) || /\[[^\]]+\]/.test(doc.intro ?? "");
 }
 
-function controllerBlock(c: PublicCompanyInfo): string[] {
+export function controllerBlock(c: PublicCompanyInfo): string[] {
   const rows = [
     `Unvan: ${ph(c.legal_name, "Şirket ticari unvanı")}`,
+    ...(c.business_name?.trim() ? [`İşletme / marka adı: ${c.business_name.trim()}`] : []),
     `MERSİS No: ${ph(c.mersis_no, "MERSİS no")}`,
     `Adres: ${ph(c.address, "Şirket adresi")}`,
     `Telefon: ${ph(c.phone, "Telefon")}`,
@@ -84,6 +84,7 @@ export function buildKvkkDoc(c: PublicCompanyInfo): LegalDoc {
             "Sağlık bilgileri (özel nitelikli): sağlık raporunun teslim edilip edilmediği bilgisi ve gerektiğinde rapor içeriğine ilişkin bilgi,",
             "Eğitim ve performans bilgileri: yoklama/devam kayıtları, performans test sonuçları, gelişim değerlendirmeleri ve raporlar,",
             "Finansal bilgiler: ödeme planı, aidat ve kıyafet ödemeleri, tahsilat ve makbuz kayıtları, ödemede kullanılan yöntem ve banka hesabı bilgisi,",
+            "Kamerayla ölçüm: performans testinde kullanılan görüntü yalnızca ölçümü yapan cihazda işlenir ve kaydedilmez; sisteme sadece ölçüm sonucu yazılır,",
             "Görsel ve işitsel kayıtlar: antrenman, maç ve etkinliklerde çekilen fotoğraf ve videolar (yalnızca ilgili onayın verilmesi hâlinde),",
             "İletişim kayıtları: Okul tarafından gönderilen bilgilendirme mesajlarının içeriği, gönderim ve teslim durumu,",
             "İşlem güvenliği bilgileri: sisteme giriş kayıtları, IP adresi ve cihaz/tarayıcı bilgisi.",
@@ -109,13 +110,13 @@ export function buildKvkkDoc(c: PublicCompanyInfo): LegalDoc {
         title: "4. Hukuki Sebepler",
         blocks: [
           "Kişisel verileriniz KVKK m.5/2 kapsamında; sözleşmenin kurulması ve ifası için gerekli olması (c), veri sorumlusunun hukuki yükümlülüğünü yerine getirebilmesi için zorunlu olması (ç), bir hakkın tesisi, kullanılması veya korunması için zorunlu olması (e) ve ilgili kişinin temel hak ve özgürlüklerine zarar vermemek kaydıyla veri sorumlusunun meşru menfaati için zorunlu olması (f) hukuki sebeplerine dayanılarak işlenmektedir.",
-          "Sağlık verileri (özel nitelikli kişisel veri) ile fotoğraf ve video kayıtları, ayrıca yurt dışına aktarım ve ticari elektronik ileti gönderimi açık rızanıza dayanılarak işlenir; bu konulardaki tercihleriniz Açık Rıza Metni ile ayrıca alınır ve her zaman geri alınabilir.",
+          "Sağlık verileri (özel nitelikli kişisel veri), fotoğraf ve video kayıtlarının paylaşılması ve ticari elektronik ileti gönderimi açık rızanıza dayanır; bu konulardaki tercihleriniz Açık Rıza Metni ile ayrıca alınır ve her zaman geri alınabilir.",
         ],
       },
       {
         title: "5. Kişisel Verilerin Toplanma Yöntemi",
         blocks: [
-          "Kişisel verileriniz; kayıt formları (yazılı ve elektronik), Okul yönetici ve antrenörlerinin sisteme girdiği kayıtlar, veli ile yapılan yazışmalar ve WhatsApp iletişimi, ödeme ve makbuz kayıtları, ileride sunulacak veli erişim sayfası ve sisteme giriş sırasında otomatik yollarla toplanmaktadır.",
+          "Kişisel verileriniz; kayıt formları (yazılı ve elektronik), Okul yönetici ve antrenörlerinin sisteme girdiği kayıtlar, veli ile yapılan yazışmalar ve WhatsApp iletişimi, ödeme ve makbuz kayıtları, veli erişim sayfası ve sisteme giriş sırasında otomatik yollarla toplanmaktadır.",
         ],
       },
       {
@@ -130,7 +131,7 @@ export function buildKvkkDoc(c: PublicCompanyInfo): LegalDoc {
             "Mesajlaşma hizmet sağlayıcısı (Meta Platforms / WhatsApp Business),",
             "Yapay zekâ destekli analiz hizmeti sağlayıcısı (kullanılması hâlinde; yalnızca kimliği belirtmeyen performans verileri).",
           ],
-          "Bu hizmet sağlayıcıların bir kısmının sunucuları veya şirketleri yurt dışında bulunabilir. Yurt dışına aktarımlar KVKK m.9 kapsamında, yeterlilik kararı, uygun güvenceler veya mevzuatta öngörülen diğer şartlar çerçevesinde; gerekli olduğunda açık rızanıza dayanılarak gerçekleştirilir.",
+          "Bu hizmet sağlayıcıların bir kısmının sunucuları veya şirketleri yurt dışında bulunabilir. Yurt dışına aktarımlar KVKK m.9 kapsamında, yeterlilik kararı, uygun güvenceler veya mevzuatta öngörülen diğer şartlar çerçevesinde gerçekleştirilir.",
         ],
       },
       {
@@ -180,9 +181,9 @@ export function buildConsentDoc(c: PublicCompanyInfo): LegalDoc {
   return {
     title: "Açık Rıza Metni",
     intro:
-      `Veri sorumlusu ${controller} tarafından hazırlanan KVKK Aydınlatma Metni'ni okudum ve anladım. ` +
-      `Aşağıdaki konularda, bilgilendirilmiş olarak ve özgür irademle, velisi/vasisi olduğum öğrencinin ve kendi kişisel verilerimin işlenmesine ilişkin tercihlerimi belirtiyorum. ` +
-      `Her madde birbirinden bağımsızdır; onay vermemem öğrencinin kaydını veya antrenmanlara katılımını engellemez (ilgili hizmetin onaya bağlı olduğu durumlar hariç). Onayımı istediğim zaman geri alabileceğimi biliyorum.`,
+      `Bu form, ${controller} ("Okul") tarafından KVKK Aydınlatma Metni'nden ayrı olarak sunulur. ` +
+      `Aşağıdaki konularda, özgür irademle, velisi/vasisi olduğum öğrencinin ve kendi kişisel verilerimin işlenmesine ilişkin tercihlerimi belirtiyorum. ` +
+      `Her madde birbirinden bağımsızdır; onay vermemem öğrencinin kaydını veya antrenmanlara katılımını engellemez. Onayımı istediğim zaman geri alabileceğimi biliyorum.`,
     sections: [
       {
         title: "1. Sağlık Verilerinin İşlenmesi",
@@ -201,18 +202,9 @@ export function buildConsentDoc(c: PublicCompanyInfo): LegalDoc {
         ],
       },
       {
-        title: "3. İletişim ve Bilgilendirme Mesajları",
+        title: "3. Kampanya ve Tanıtım Mesajları",
         blocks: [
-          "3.1 Yoklama, ödeme, performans raporu ve duyurulara ilişkin bilgilendirme mesajlarının telefon numaramıza WhatsApp ile gönderilmesine onay veriyorum.",
-          choice,
-          "3.2 Kampanya, etkinlik ve tanıtım içerikli ticari elektronik iletilerin (6563 sayılı Elektronik Ticaretin Düzenlenmesi Hakkında Kanun kapsamında) gönderilmesine onay veriyorum.",
-          choice,
-        ],
-      },
-      {
-        title: "4. Yurt Dışına Aktarım",
-        blocks: [
-          "Kişisel verilerimin ve öğrencinin kişisel verilerinin; veri barındırma, bulut altyapısı ve mesajlaşma hizmetleri nedeniyle, KVKK m.9 çerçevesinde yurt dışında bulunan hizmet sağlayıcılara aktarılmasına onay veriyorum.",
+          "Kampanya, etkinlik ve tanıtım içerikli ticari elektronik iletilerin (6563 sayılı Elektronik Ticaretin Düzenlenmesi Hakkında Kanun kapsamında) gönderilmesine onay veriyorum.",
           choice,
         ],
       },
@@ -258,8 +250,9 @@ export function buildCookieDoc(c: PublicCompanyInfo): LegalDoc {
         ],
       },
       {
-        title: "3. Kullanmadığımız Teknolojiler",
+        title: "3. Kullanmadığımız Teknolojiler ve Üçüncü Taraf Sayfaları",
         blocks: [
+          "Online ödeme bağlantısını açtığınızda ödeme kuruluşunun (iyzico) kendi sayfasına geçersiniz; orada kullanılan çerezler için ödeme kuruluşunun politikası geçerlidir.",
           "Sistemde reklam, pazarlama, davranışsal analiz, sosyal medya izleme veya üçüncü taraf takip çerezleri kullanılmaz; ziyaretçi davranışı izlenmez ve profil oluşturulmaz.",
         ],
       },

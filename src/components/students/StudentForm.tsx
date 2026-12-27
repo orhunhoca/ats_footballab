@@ -327,11 +327,11 @@ export function StudentForm({ open, onOpenChange, onSuccess, student }: StudentF
       return;
     }
 
-    // Yeni kayıt, velinin KVKK Aydınlatma Metni onaylanmadan tamamlanamaz
+    // Yeni kayıt, velinin KVKK Aydınlatma Metni ile bilgilendirildiği teyit edilmeden tamamlanamaz
     if (!student && !kvkkConfirmed) {
       toast({
-        title: "KVKK Onayı Gerekli",
-        description: "Velinin KVKK Aydınlatma Metni'nden haberdar edildiğini onaylamadan kayıt yapılamaz.",
+        title: "KVKK Bilgilendirmesi Gerekli",
+        description: "Velinin KVKK Aydınlatma Metni ile bilgilendirildiğini işaretlemeden kayıt yapılamaz.",
         variant: "destructive"
       });
       return;
@@ -1088,7 +1088,7 @@ export function StudentForm({ open, onOpenChange, onSuccess, student }: StudentF
           <div className="mt-6 rounded-md border-2 border-emerald-200 bg-emerald-50 p-3">
             {student?.kvkk_consent_at && !kvkkConfirmed ? (
               <p className="text-sm text-emerald-800">
-                ✓ Velinin KVKK onayı alındı ({new Date(student.kvkk_consent_at).toLocaleDateString("tr-TR")}).
+                ✓ Velinin KVKK bilgilendirmesi yapıldı ({new Date(student.kvkk_consent_at).toLocaleDateString("tr-TR")}).
               </p>
             ) : (
               <div className="flex items-start gap-3">
@@ -1103,12 +1103,13 @@ export function StudentForm({ open, onOpenChange, onSuccess, student }: StudentF
                   <Link href="/kvkk" target="_blank" className="font-medium text-emerald-700 underline">
                     KVKK Aydınlatma Metni
                   </Link>
-                  'nden haberdar edildiğini ve{" "}
-                  <Link href="/acik-riza" target="_blank" className="font-medium text-emerald-700 underline">
-                    Açık Rıza Metni
-                  </Link>
-                  'ni imzaladığını onaylıyorum.{" "}
+                  'ni okuyup bilgilendirildiğini teyit ediyorum.{" "}
                   {!student ? <span className="font-semibold">(Zorunlu)</span> : <span className="text-gray-600">(Daha önce alınmadıysa işaretleyin)</span>}
+                  <span className="mt-1 block text-xs font-normal text-gray-600">
+                    <Link href="/acik-riza" target="_blank" className="text-emerald-700 underline">Açık Rıza Metni</Link> ayrıca ve isteğe bağlı
+                    imzalatılır; kaydın şartı değildir. Kayıt sözleşmesi:{" "}
+                    <Link href="/mesafeli-satis-sozlesmesi" target="_blank" className="text-emerald-700 underline">yazdır</Link>
+                  </span>
                 </Label>
               </div>
             )}

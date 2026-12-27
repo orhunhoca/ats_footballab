@@ -14,7 +14,7 @@ export default function App({ Component, pageProps }: AppProps) {
   // Geçici şifreyle giriş yapan kullanıcı kendi şifresini belirlemeden diğer sayfaları açamaz
   const [mustChangePassword, setMustChangePassword] = useState(false);
   // Giriş gerektirmeyen sayfalar (hukuki metinler herkese açıktır)
-  const publicPaths = ["/login", "/veli-kayit", "/kvkk", "/acik-riza", "/cerez-politikasi"];
+  const publicPaths = ["/login", "/veli-kayit", "/kvkk", "/acik-riza", "/cerez-politikasi", "/sozlesmeler", "/on-bilgilendirme", "/mesafeli-satis-sozlesmesi", "/iptal-iade"];
 
   useEffect(() => {
     // Check authentication on mount and route change

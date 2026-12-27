@@ -17,9 +17,7 @@ const OPTIONAL_ITEMS: { key: keyof OptionalConsents; label: string }[] = [
   { key: "health", label: "Öğrencinin sağlık raporu bilgisinin, antrenmanlara güvenli katılım amacıyla işlenmesine onay veriyorum." },
   { key: "media_internal", label: "Öğrencinin antrenman/maç fotoğraf ve videolarının Okul içinde saklanmasına ve velilere paylaşılmasına onay veriyorum." },
   { key: "media_social", label: "Bu görüntülerin Okul'un sosyal medya hesaplarında ve tanıtım materyallerinde yayımlanmasına onay veriyorum." },
-  { key: "whatsapp", label: "Yoklama, ödeme ve rapor bilgilendirmelerinin WhatsApp ile gönderilmesine onay veriyorum." },
   { key: "commercial", label: "Kampanya ve etkinlik içerikli ticari elektronik iletilerin gönderilmesine onay veriyorum." },
-  { key: "abroad", label: "Verilerimin, bulut ve mesajlaşma hizmetleri nedeniyle yurt dışındaki hizmet sağlayıcılara aktarılmasına onay veriyorum." },
 ];
 
 /** Davet kodu ile veli kaydı. KVKK Aydınlatma Metni onaylanmadan kayıt tamamlanamaz (sunucuda da zorunlu). */
@@ -68,7 +66,7 @@ export default function ParentRegisterPage() {
     e.preventDefault();
     setError("");
     if (!kvkk) {
-      setError("KVKK Aydınlatma Metni'ni onaylamadan kayıt olunamaz.");
+      setError("KVKK Aydınlatma Metni'ni okuduğunuzu işaretlemeden kayıt olunamaz.");
       return;
     }
     if (!passwordsMatch) {
@@ -187,7 +185,7 @@ export default function ParentRegisterPage() {
                         <Link href="/kvkk" target="_blank" className="font-medium text-emerald-700 underline">
                           KVKK Aydınlatma Metni
                         </Link>
-                        'ni okudum ve anladım. <span className="font-semibold">(Zorunlu — onaylamadan kayıt olunamaz)</span>
+                        'ni okudum ve anladım. <span className="font-semibold">(Zorunlu — işaretlemeden kayıt olunamaz)</span>
                       </Label>
                     </div>
                   </div>
@@ -231,7 +229,7 @@ export default function ParentRegisterPage() {
                       "Kaydı Tamamla"
                     )}
                   </Button>
-                  {!kvkk && <p className="text-center text-xs text-gray-600">Devam etmek için KVKK Aydınlatma Metni'ni onaylayın.</p>}
+                  {!kvkk && <p className="text-center text-xs text-gray-600">Devam etmek için KVKK Aydınlatma Metni'ni okuyup kutuyu işaretleyin.</p>}
                   <p className="text-center text-sm text-gray-600">
                     Zaten hesabınız var mı?{" "}
                     <Link href="/login" className="text-emerald-700 underline">

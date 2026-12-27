@@ -115,7 +115,7 @@ function PortalInner() {
                     KVKK Aydınlatma Metni
                   </DialogTitle>
                   <DialogDescription>
-                    Devam etmek için güncel KVKK Aydınlatma Metni'ni okuyup onaylamanız gerekir.
+                    Devam etmek için güncel KVKK Aydınlatma Metni'ni okuduğunuzu teyit etmeniz gerekir.
                   </DialogDescription>
                 </DialogHeader>
                 <div className="flex items-start gap-3 rounded-md border-2 border-emerald-200 bg-emerald-50 p-3">
@@ -130,7 +130,7 @@ function PortalInner() {
                 <DialogFooter>
                   <Button onClick={acceptKvkk} disabled={!kvkkTick || accepting} className="bg-emerald-600 hover:bg-emerald-700">
                     {accepting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Onayla ve Devam Et
+                    Devam Et
                   </Button>
                 </DialogFooter>
               </DialogContent>

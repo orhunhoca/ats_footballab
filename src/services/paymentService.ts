@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { iyzicoService } from "./iyzicoService";
 import { whatsappService } from "./whatsappService";
+import { SITE_URL } from "@/lib/siteUrl";
 
 export type PaymentHistory = Database["public"]["Tables"]["payment_history"]["Row"];
 export type PaymentMethod = "Nakit" | "Kredi Kartı" | "Havale/EFT" | "Online Ödeme" | "Diğer";
@@ -269,6 +270,7 @@ export const paymentService = {
             `Tutar: ${params.amount.toLocaleString("tr-TR")} TL\n` +
             `Açıklama: ${params.description || params.paymentType}\n\n` +
             `Güvenli ödeme linki:\n${result.paymentLink}\n\n` +
+            `Ödemeden önce okuyunuz:\nÖn bilgilendirme: ${SITE_URL}/on-bilgilendirme\nSözleşme: ${SITE_URL}/mesafeli-satis-sozlesmesi\nİptal ve iade: ${SITE_URL}/iptal-iade\n\n` +
             `⏰ Link 24 saat geçerlidir.\n` +
             `✅ Ödemeniz onaylandığında otomatik bildirim alacaksınız.`
             );

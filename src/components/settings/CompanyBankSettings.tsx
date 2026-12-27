@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { LEGAL_PAGES } from "@/lib/legalContracts";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -38,6 +40,10 @@ const emptyCompany: CompanyFormValues = {
   website: "",
   kvkk_contact_email: "",
   verbis_number: "",
+  business_name: "",
+  refund_extra_terms: "",
+  show_tax_info: false,
+  legal_texts_reviewed: false,
 };
 const emptyBank = { bank_name: "", account_holder: "", iban: "", bank_branch: "", description: "", branch_id: ALL_BRANCHES };
 
@@ -80,6 +86,10 @@ export function CompanyBankSettings() {
           website: c.website ?? "",
           kvkk_contact_email: c.kvkk_contact_email ?? "",
           verbis_number: c.verbis_number ?? "",
+          business_name: c.business_name ?? "",
+          refund_extra_terms: c.refund_extra_terms ?? "",
+          show_tax_info: c.show_tax_info,
+          legal_texts_reviewed: c.legal_texts_reviewed,
         });
       }
       setAccounts(b);
@@ -104,7 +114,7 @@ export function CompanyBankSettings() {
     setSavingCompany(true);
     try {
       await companyService.saveCompany(company.id, form);
-      toast({ title: "Kaydedildi", description: "Şirket bilgileri güncellendi; KVKK ve çerez metinlerine yansıdı." });
+      toast({ title: "Kaydedildi", description: "Şirket bilgileri güncellendi; KVKK, sözleşme ve iade metinlerine yansıdı." });
       await load();
     } catch (error) {
       toast({
@@ -221,8 +231,8 @@ export function CompanyBankSettings() {
         <CardHeader>
           <CardTitle>Veli Erişimi</CardTitle>
           <CardDescription>
-            Veliler açık olduğunda, öğrenci kartından ürettiğiniz davet koduyla ve KVKK Aydınlatma Metni'ni onaylayarak kayıt olur.
-            KVKK onayı olmadan kayıt tamamlanmaz (sunucuda zorunludur).
+            Veliler açık olduğunda, öğrenci kartından ürettiğiniz davet koduyla ve KVKK Aydınlatma Metni'ni okuduğunu teyit ederek kayıt olur.
+            Bu teyit olmadan kayıt tamamlanmaz (sunucuda zorunludur).
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -247,8 +257,8 @@ export function CompanyBankSettings() {
         <CardHeader>
           <CardTitle>Şirket Bilgileri</CardTitle>
           <CardDescription>
-            Bu bilgiler KVKK Aydınlatma Metni, Açık Rıza Metni ve Çerez Politikası sayfalarında otomatik görünür. Boş bırakılan alanlar
-            metinlerde köşeli parantezle işaretli kalır.
+            Bu bilgiler KVKK, çerez, sözleşme ve iade sayfalarında otomatik görünür ve herkese açıktır (vergi bilgisi hariç). Boş bırakılan
+            alanlar metinlerde köşeli parantezle işaretli kalır.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -258,6 +268,10 @@ export function CompanyBankSettings() {
                 <Label htmlFor="co-name">Ticari Unvan</Label>
                 <Input id="co-name" value={form.legal_name ?? ""} onChange={set("legal_name")} placeholder="Örn: ... Spor Eğitim Hizmetleri Ltd. Şti." />
               </div>
+              <div className="space-y-2 sm:col-span-2">
+                <Label htmlFor="co-business">İşletme / Marka Adı</Label>
+                <Input id="co-business" value={form.business_name ?? ""} onChange={set("business_name")} placeholder="Okulunuzun tabeladaki adı (ticari unvandan farklıysa)" />
+              </div>
               <div className="space-y-2">
                 <Label htmlFor="co-taxoffice">Vergi Dairesi</Label>
                 <Input id="co-taxoffice" value={form.tax_office ?? ""} onChange={set("tax_office")} />
@@ -265,6 +279,13 @@ export function CompanyBankSettings() {
               <div className="space-y-2">
                 <Label htmlFor="co-taxno">Vergi No / TCKN</Label>
                 <Input id="co-taxno" value={form.tax_number ?? ""} onChange={set("tax_number")} inputMode="numeric" />
+              </div>
+              <div className="flex items-start gap-3 sm:col-span-2">
+                <Checkbox id="co-showtax" checked={form.show_tax_info} onCheckedChange={(v) => setForm((p) => ({ ...p, show_tax_info: v === true }))} className="mt-0.5" />
+                <Label htmlFor="co-showtax" className="cursor-pointer text-sm font-normal leading-relaxed">
+                  Vergi bilgilerini herkese açık sözleşme sayfalarında göster. Şahıs işletmesiyseniz ve vergi numaranız TC kimlik numaranızsa
+                  işaretlemeden önce mali müşavirinize danışın.
+                </Label>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="co-mersis">MERSİS No</Label>
@@ -299,21 +320,35 @@ export function CompanyBankSettings() {
                 <Input id="co-kvkk" type="email" value={form.kvkk_contact_email ?? ""} onChange={set("kvkk_contact_email")} placeholder="Velilerin KVKK taleplerini göndereceği adres" />
               </div>
             </div>
-            <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
-              <Button type="submit" disabled={savingCompany} className="bg-emerald-600 hover:bg-emerald-700">
-                {savingCompany && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                Şirket Bilgilerini Kaydet
-              </Button>
-              <div className="flex flex-wrap gap-3 text-sm">
-                <Link href="/kvkk" target="_blank" className="inline-flex items-center gap-1 text-emerald-700 underline">
-                  <FileText className="w-4 h-4" /> KVKK Aydınlatma Metni
-                </Link>
-                <Link href="/acik-riza" target="_blank" className="inline-flex items-center gap-1 text-emerald-700 underline">
-                  <FileText className="w-4 h-4" /> Açık Rıza Metni
-                </Link>
-                <Link href="/cerez-politikasi" target="_blank" className="inline-flex items-center gap-1 text-emerald-700 underline">
-                  <FileText className="w-4 h-4" /> Çerez Politikası
-                </Link>
+            <div className="space-y-2">
+              <Label htmlFor="co-refund">Okula Özel İptal / İade Koşulları (isteğe bağlı)</Label>
+              <Textarea
+                id="co-refund"
+                rows={3}
+                value={form.refund_extra_terms ?? ""}
+                onChange={set("refund_extra_terms")}
+                placeholder="Örn: Kayıt dondurma talepleri ayın son gününe kadar iletilir."
+              />
+              <p className="text-xs text-gray-600">Yazarsanız iade koşulları ve sözleşme sayfalarına ayrı bölüm olarak eklenir. Velinin yasal haklarını azaltan koşullar geçersizdir.</p>
+            </div>
+            <div className="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-3">
+              <Checkbox id="co-reviewed" checked={form.legal_texts_reviewed} onCheckedChange={(v) => setForm((p) => ({ ...p, legal_texts_reviewed: v === true }))} className="mt-0.5" />
+              <Label htmlFor="co-reviewed" className="cursor-pointer text-sm font-normal leading-relaxed">
+                Metinleri avukatım inceledi. İşaretleyince sayfalardaki “taslak” uyarısı kalkar.
+              </Label>
+            </div>
+            <Button type="submit" disabled={savingCompany} className="bg-emerald-600 hover:bg-emerald-700">
+              {savingCompany && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              Şirket Bilgilerini Kaydet
+            </Button>
+            <div className="border-t pt-4">
+              <p className="mb-2 text-sm font-medium">Bilgilerin göründüğü sayfalar</p>
+              <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                {LEGAL_PAGES.map((page) => (
+                  <Link key={page.href} href={page.href} target="_blank" className="inline-flex items-center gap-1 text-emerald-700 underline">
+                    <FileText className="w-4 h-4" /> {page.title}
+                  </Link>
+                ))}
               </div>
             </div>
           </form>
