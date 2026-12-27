@@ -12,30 +12,22 @@ header img{height:54px;border-radius:10px;background:#fff;padding:4px 8px}
 h1{font-size:22px}header p{opacity:.7;font-size:13px}
 .skor{margin-left:auto;background:#000a;border:2px solid #ffffff30;border-radius:10px;padding:8px 18px;text-align:center}
 .skor b{display:block;font-size:28px;color:#ffd84d;font-variant-numeric:tabular-nums}.skor span{font-size:11px;letter-spacing:2px;opacity:.7}
-.saha{position:relative;max-width:1100px;margin:0 auto;border:4px solid #fff;border-radius:18px;padding:26px;
- background:repeating-linear-gradient(90deg,#1f8a43 0 10%,#1a7a3b 10% 20%);box-shadow:0 30px 60px #0008,0 0 0 10px #10233f}
-.saha:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:3px solid #ffffff90}
-.saha:after{content:"";position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px;border:3px solid #ffffff90;border-radius:50%}
-.odalar{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:70px 130px}
-.oda{cursor:pointer;background:#081426d9;border:2px solid #ffffff45;border-radius:16px;padding:14px;text-align:center;color:#fff;font:inherit;transition:.25s}
-.oda:hover,.oda:focus-visible{transform:translateY(-4px);border-color:var(--r)}
-.oda svg{width:120px;height:120px}
-.oda h2{font-size:17px}.oda small{display:block;opacity:.65;font-size:12px}
-.etiket{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:99px;font-size:12px;background:#ffffff1c}
-.top{opacity:0}
-.oda.calisiyor{border-color:var(--r);box-shadow:0 0 30px var(--r)}
-.oda.calisiyor .etiket{background:var(--r);color:#07101f;font-weight:700}
-.oda.calisiyor .top{opacity:1;animation:sek .55s ease-in infinite alternate}
-.oda.calisiyor .oyuncu{animation:kos .55s ease-in-out infinite alternate}
-@keyframes sek{to{transform:translateY(-34px) rotate(180deg)}}
-@keyframes kos{to{transform:translateY(-6px)}}
-.top{transform-box:fill-box;transform-origin:center}
+.sahne{max-width:1100px;margin:0 auto}.sahne svg{width:100%;height:auto;display:block}
+.oda{cursor:pointer;outline:none}.oda .zemin{transition:.25s}
+.oda:hover .zemin,.oda:focus-visible .zemin{stroke:var(--r);stroke-width:4}
+.isik,.top,.balon{opacity:0}
+.oda.calisiyor .isik{opacity:.45;animation:nabiz 1.2s ease-in-out infinite alternate}
+.oda.calisiyor .top{opacity:1;animation:sek .5s ease-in infinite alternate}
+.oda.calisiyor .balon{opacity:1}
+.oda.calisiyor .oyuncu{animation:kos .5s ease-in-out infinite alternate}
+.oda.calisiyor .ekran{fill:var(--r)}
+@keyframes nabiz{to{opacity:.15}}@keyframes sek{to{transform:translateY(-30px)}}@keyframes kos{to{transform:translateY(-5px)}}
+text{font-family:"Segoe UI",system-ui,sans-serif}
 .kart{max-width:1100px;margin:26px auto 0;background:#ffffff12;border-radius:14px;padding:16px 18px}
 .kart h3{margin-bottom:6px}.kart p{opacity:.8;font-size:14px;margin-bottom:10px}
 .komut{display:flex;gap:8px;flex-wrap:wrap}
 code{flex:1;min-width:220px;background:#000a;border-radius:8px;padding:10px;font-size:13px;user-select:all}
 .kart button{border:0;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer;background:#ffd84d;color:#10233f}
-@media(max-width:640px){.odalar{grid-template-columns:1fr;gap:18px}.saha:before,.saha:after{display:none}.saha{padding:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -45,13 +37,14 @@ code{flex:1;min-width:220px;background:#000a;border-radius:8px;padding:10px;font
   <div><h1>FootbalLab Sanal Ofis</h1><p>ATS - All Time Sports · Futbol Okulu</p></div>
   <div class="skor"><b id="skor">0</b><span>SAHADA</span></div>
 </header>
-<main class="saha"><div class="odalar" id="odalar"></div></main>
+<main class="sahne" id="sahne"></main>
 <section class="kart">
   <h3 id="kb">Bir odaya tıklayın</h3>
   <p id="ka">Komutu kopyalayıp ofis penceresine yapıştırın. Çalışan işe başlayınca odası ışır.</p>
   <div class="komut"><code id="kk">/ofis Bu hafta sonu deneme antrenmanı için Instagram gönderisi hazırla</code><button id="kopyala">Kopyala</button></div>
 </section>
 <script>
+const $=id=>document.getElementById(id);
 const ekip=[
  {id:"yonetici",ad:"Teknik Direktör",oda:"Yönetim Kulübesi",r:"#ffd84d",no:"10",
   a:"İşi parçalara böler, ekibe dağıtır, sonucu toplar.",k:"/ofis Yaz okulu kayıtları için duyuru ve gelen sorulara cevap taslağı hazırla"},
@@ -61,24 +54,74 @@ const ekip=[
   a:"Velilerden gelen mesajlara cevap taslağı yazar; göndermez.",k:"/ofis Bir veli 'aidat ne kadar, deneme dersi var mı?' diye yazdı, cevap taslağı hazırla"},
  {id:"uygulama-destek",ad:"Uygulama Destek",oda:"Analiz Odası",r:"#8dff8a",no:"6",
   a:"Yönetim uygulamasında neyin nerede yapıldığını anlatır.",k:"/ofis Antrenörler için gruba öğrenci atama adımlarını anlat"}];
-const oyuncu=(r,no)=>`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="54" cy="110" rx="30" ry="5" fill="#0006"/>
-<g class="oyuncu"><rect x="42" y="82" width="9" height="24" rx="4" fill="#f1c7a3"/><rect x="59" y="82" width="9" height="24" rx="4" fill="#f1c7a3"/>
-<rect x="39" y="72" width="32" height="16" rx="5" fill="#10233f"/><path d="M38 44h34l14 14-9 8-7-7v17H40V59l-7 7-9-8z" fill="${r}"/>
-<circle cx="55" cy="29" r="15" fill="#f1c7a3"/><path d="M40 27c1-20 29-20 30 0-8-7-22-7-30 0z" fill="#3b2415"/>
-<circle cx="50" cy="31" r="2" fill="#222"/><circle cx="61" cy="31" r="2" fill="#222"/>
-<text x="55" y="65" font-size="15" font-weight="800" text-anchor="middle" fill="#10233f">${no}</text></g>
-<g class="top"><circle cx="96" cy="100" r="10" fill="#fff"/><path d="M96 95l5 4-2 6h-6l-2-6z" fill="#111"/></g></svg>`;
-const odalar=document.getElementById("odalar"),$=id=>document.getElementById(id);
+const S=32,C=.866;
+const P=(x,y,z=0)=>[(x-y)*C*S,(x+y)*.5*S-z*S];
+const yuz=(n,f,e="")=>`<polygon points="${n.map(p=>P(...p).map(v=>v.toFixed(1)).join()).join(" ")}" fill="${f}" ${e}/>`;
+const zemin=(x,y,w,d,f,e="",z=0)=>yuz([[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z]],f,e);
+const kutu=(x,y,z,w,d,h,u,sol,sag)=>yuz([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],sol)+
+  yuz([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],sag)+zemin(x,y,w,d,u,"",z+h);
+const cizgi=(a,b,r="#ffffffaa",k=2)=>{const p=P(...a),q=P(...b);return`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${r}" stroke-width="${k}"/>`};
+const yazi=(p,t,boy,f,zem)=>{const[x,y]=P(...p),w=t.length*boy*.58+18;return(zem?`<rect x="${x-w/2}" y="${y-boy-2}" width="${w}" height="${boy+12}" rx="${(boy+12)/2}" fill="${zem}"/>`:"")+
+  `<text x="${x}" y="${y+2}" font-size="${boy}" font-weight="700" text-anchor="middle" fill="${f}">${t}</text>`};
+const futbolcu=(x,y,r,no)=>{const[a,b]=P(x,y);return`<g transform="translate(${a} ${b})"><ellipse rx="18" ry="7" fill="#0007"/><g class="oyuncu">
+<rect x="-10" y="-24" width="7" height="24" rx="3" fill="#f1c7a3"/><rect x="3" y="-24" width="7" height="24" rx="3" fill="#f1c7a3"/>
+<rect x="-13" y="-34" width="26" height="14" rx="4" fill="#10233f"/><path d="M-12 -60h24l11 12-7 6-4-5v16h-24v-16l-4 5-7-6z" fill="${r}"/>
+<circle cy="-72" r="12" fill="#f1c7a3"/><path d="M-12-73c1-17 23-17 24 0-7-6-17-6-24 0z" fill="#3b2415"/>
+<text y="-40" font-size="12" font-weight="800" text-anchor="middle" fill="#10233f">${no}</text></g></g>`};
+const top_=(x,y)=>{const[a,b]=P(x,y);return`<g transform="translate(${a} ${b})"><g class="top"><circle cy="-8" r="9" fill="#fff"/><path d="M0-13l5 4-2 6h-6l-2-6z" fill="#111"/></g></g>`};
+const esya={
+ "yonetici":(x,y)=>kutu(x+.4,y+2.2,0,.5,2,1.6,"#e9eef6","#c3ccda","#aab5c8")+cizgi([x+.9,y+2.5,1.3],[x+.9,y+3.9,.5],"#d33",3)+cizgi([x+.9,y+2.5,.5],[x+.9,y+3.9,1.3],"#10233f",3),
+ "metin-yazari":(x,y)=>kutu(x+.4,y+2,0,.8,.8,.9,"#444b5c","#2c3140","#1f2330")+kutu(x+.5,y+2.1,.9,.6,.6,.5,"#666f85","#4a5164","#363c4c")+kutu(x+.4,y+3.6,0,.8,1.2,.7,"#ff7ac6","#c8569a","#a44480"),
+ "kayit-danismani":(x,y)=>kutu(x+.4,y+2,0,.7,2.6,.8,"#d7a86e","#b4834b","#93683a")+kutu(x+.55,y+2.3,.8,.35,.35,.35,"#5ee7ff","#3bb4ca","#2c93a6")+kutu(x+.55,y+3.4,.8,.35,.6,.12,"#fff","#ddd","#bbb"),
+ "uygulama-destek":(x,y)=>kutu(x+.3,y+2,0,.5,.8,2,"#2c3140","#1f2330","#161925")+[.4,.9,1.4].map(z=>cizgi([x+.8,y+2.1,z],[x+.8,y+2.6,z],"#8dff8a",3)).join("")+kutu(x+.3,y+3.2,0,.5,.8,2,"#2c3140","#1f2330","#161925")};
+function etiket(c,x,y){
+  return`<g class="oda" id="e-${c.id}" style="--r:${c.r}">${yazi([x+5.6,y+5.6,.2],c.ad,17,"#07101f",c.r)}
+  <g transform="translate(0 28)">${yazi([x+5.6,y+5.6,.2],c.oda,12,"#fff","#000c")}</g>
+  <g class="balon">${yazi([x+1.5,y+1.5,4],"Sahada, çalışıyor",14,"#07101f","#fff")}</g></g>`;
+}
+function oda(c,x,y){
+  const w=7,d=6.4,camS="#9fd8ff30",kenar='stroke="#bfe6ff" stroke-width="1.5"';
+  return`<g class="oda" id="o-${c.id}" tabindex="0" role="button" aria-label="${c.ad}" style="--r:${c.r}">
+  ${kutu(x,y,0,w,d,.25,"#1b2c4d","#0f1c35","#0b152a")}
+  <g transform="translate(0 ${-.25*S})">
+  ${zemin(x+.25,y+.25,w-.5,d-.5,"#22375f",'class="zemin"')}
+  <g class="isik">${zemin(x+.25,y+.25,w-.5,d-.5,c.r)}</g>
+  ${yuz([[x,y,0],[x+w,y,0],[x+w,y,2.6],[x,y,2.6]],camS,kenar)}${yuz([[x,y,0],[x,y+d,0],[x,y+d,2.6],[x,y,2.6]],"#9fd8ff1f",kenar)}
+  ${cizgi([x,y,2.6],[x+w,y,2.6],c.r,4)}${cizgi([x,y,2.6],[x,y+d,2.6],c.r,4)}
+  ${esya[c.id](x,y)}
+  ${kutu(x+2.6,y+1.5,0,.2,.2,.9,"#777","#555","#444")}${kutu(x+4.9,y+1.5,0,.2,.2,.9,"#777","#555","#444")}
+  ${kutu(x+2.3,y+1.2,.9,3.1,1.3,.18,"#e0b074","#b98a52","#98703f")}
+  ${kutu(x+3.2,y+1.55,1.08,1.3,.14,.85,"#20242f","#11141c","#0b0d12")}
+  ${yuz([[x+3.3,y+1.7,1.17],[x+4.4,y+1.7,1.17],[x+4.4,y+1.7,1.85],[x+3.3,y+1.7,1.85]],"#33507f",'class="ekran"')}
+  ${futbolcu(x+3.9,y+3.7,c.r,c.no)}${top_(x+5.6,y+4.2)}
+  ${yuz([[x,y+d,0],[x+2.4,y+d,0],[x+2.4,y+d,.9],[x,y+d,.9]],camS,kenar)}${yuz([[x+w,y,0],[x+w,y+d,0],[x+w,y+d,.9],[x+w,y,.9]],camS,kenar)}
+  </g></g>`;
+}
+const G=19.6,H=18.4;
+let s=kutu(-1,-1,-1,G+2,H+2,1,"#10233f","#0a1730","#071126");
+for(let i=0;i<10;i++)s+=zemin(i*G/10,0,G/10,H,i%2?"#1f8a43":"#1a7a3b");
+s+=zemin(.3,.3,G-.6,H-.6,"none",'stroke="#fff" stroke-width="3"')+cizgi([G/2,.3,0],[G/2,H-.3,0],"#fff",3);
+const daire=[...Array(40)].map((_,i)=>[G/2+2.1*Math.cos(i/20*Math.PI),H/2+2.1*Math.sin(i/20*Math.PI),0]);
+s+=yuz(daire,"none",'stroke="#fff" stroke-width="3"');
+const tribun=[["#c8102e",0],["#fff",1],["#10233f",2]];
+for(const[r,i] of [...tribun].reverse())s+=kutu(.5,-1.9-i*.7,-1,G-1,.7,1.4+i*.5,r,"#0a1730","#071126");
+s+=kutu(G/2-5.5,-3.6,0,.2,.2,2.6,"#777","#555","#444")+kutu(G/2+5.3,-3.6,0,.2,.2,2.6,"#777","#555","#444")+kutu(G/2-6,-3.5,2.6,12,.2,1.4,"#0b1220","#1b2c4d","#24365c");
+const[px,py]=P(G/2,-3.3,3.05);
+s+=`<text transform="translate(${px} ${py}) matrix(.866 .5 0 1 0 0)" font-size="22" font-weight="800" text-anchor="middle" fill="#ffd84d">FOOTBALLAB FUTBOL OKULU</text>`;
+const yer=[[1,1],[11.6,1],[1,11],[11.6,11]],sira=["yonetici","metin-yazari","kayit-danismani","uygulama-destek"];
+const kale=(x)=>[H/2-1.6,H/2+1.6].map(y=>cizgi([x,y,0],[x,y,1.6],"#fff",5)).join("")+cizgi([x,H/2-1.6,1.6],[x,H/2+1.6,1.6],"#fff",5);
+s+=kale(.3)+kale(G-.3);
+for(const i of [0,1,2,3])s+=oda(ekip.find(e=>e.id===sira[i]),...yer[i]);
+for(const i of [0,1,2,3])s+=etiket(ekip.find(e=>e.id===sira[i]),...yer[i]);
+const sol=P(-1,H+1)[0]-10,sag=P(G+1,-1)[0]+10,ust=Math.min(P(1,1,4)[1]-30,P(G/2-6,-3.5,4)[1]-10),alt=P(G+1,H+1,-1)[1]+20;
+$("sahne").innerHTML=`<svg viewBox="${sol} ${ust} ${sag-sol} ${alt-ust}">${s}</svg>`;
 for(const c of ekip){
-  const b=document.createElement("button");b.className="oda";b.id="o-"+c.id;b.style.setProperty("--r",c.r);
-  b.innerHTML=oyuncu(c.r,c.no)+`<h2>${c.ad}</h2><small>${c.oda}</small><span class="etiket">Yedek kulübesinde</span>`;
-  b.onclick=()=>{$("kb").textContent=c.ad+" · "+c.oda;$("ka").textContent=c.a;$("kk").textContent=c.k};
-  odalar.appendChild(b);
+  const e=$("o-"+c.id),sec=()=>{$("kb").textContent=c.ad+" · "+c.oda;$("ka").textContent=c.a;$("kk").textContent=c.k};
+  e.addEventListener("click",sec);$("e-"+c.id).addEventListener("click",sec);e.addEventListener("keydown",o=>{if(o.key==="Enter"||o.key===" "){o.preventDefault();sec()}});
 }
 function ciz(){
   const d=window.OFIS_DURUM||{};let n=0;
-  for(const c of ekip){const on=d[c.id]>0,e=$("o-"+c.id);if(on)n++;e.classList.toggle("calisiyor",on);
-    e.querySelector(".etiket").textContent=on?"Sahada, çalışıyor":"Yedek kulübesinde"}
+  for(const c of ekip){const on=d[c.id]>0,e=$("o-"+c.id);if(on)n++;e.classList.toggle("calisiyor",on);$("e-"+c.id).classList.toggle("calisiyor",on)}
   $("skor").textContent=n;
 }
 function yenile(){
