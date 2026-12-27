@@ -23,11 +23,24 @@ h1{font-size:22px}header p{opacity:.7;font-size:13px}
 .oda.calisiyor .ekran{fill:var(--r)}
 @keyframes nabiz{to{opacity:.15}}@keyframes sek{to{transform:translateY(-30px)}}@keyframes kos{to{transform:translateY(-5px)}}
 text{font-family:"Segoe UI",system-ui,sans-serif}
-.kart{max-width:1100px;margin:26px auto 0;background:#ffffff12;border-radius:14px;padding:16px 18px}
-.kart h3{margin-bottom:6px}.kart p{opacity:.8;font-size:14px;margin-bottom:10px}
-.komut{display:flex;gap:8px;flex-wrap:wrap}
-code{flex:1;min-width:220px;background:#000a;border-radius:8px;padding:10px;font-size:13px;user-select:all}
-.kart button{border:0;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer;background:#ffd84d;color:#10233f}
+header,.duzen{max-width:1600px}
+.duzen{margin:0 auto;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(360px,1fr);gap:18px;align-items:start}
+.sahne{max-width:none;width:100%}
+.masa{background:#ffffff12;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.masa h3{font-size:16px}.kime{font-size:13px;opacity:.85}
+.masa textarea{width:100%;min-height:90px;resize:vertical;border-radius:10px;border:2px solid #ffffff30;background:#000a;color:#fff;font:inherit;padding:10px}
+.masa textarea:focus{outline:none;border-color:#ffd84d}
+.dugmeler{display:flex;gap:8px;flex-wrap:wrap}
+.masa button{border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;background:#ffffff22;color:#fff}
+.masa button.ana{background:#ffd84d;color:#10233f}.masa button:disabled{opacity:.45;cursor:default}
+#akis{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto}
+.mesaj{white-space:pre-wrap;word-break:break-word;border-radius:10px;padding:10px 12px;font-size:14px;background:#000a}
+.mesaj.duzenli{white-space:normal;line-height:1.5}.duzenli>*+*{margin-top:8px}.duzenli ul{padding-left:18px}
+.duzenli table{border-collapse:collapse;width:100%;font-size:13px}.duzenli td,.duzenli th{border:1px solid #ffffff30;padding:5px 8px;text-align:left}
+.duzenli th{background:#ffffff18}.duzenli h4{color:#ffd84d;font-size:15px}.duzenli blockquote{border-left:3px solid #ffd84d;padding-left:10px}
+.mesaj.ben{background:#2a4a80;align-self:flex-end;max-width:90%}.mesaj.sorun{background:#6b1f2a}
+#dosyalar{display:flex;gap:6px;flex-wrap:wrap}#dosyalar button{font-weight:400;font-size:12px;padding:5px 10px}
+@media(max-width:900px){.duzen{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -37,12 +50,23 @@ code{flex:1;min-width:220px;background:#000a;border-radius:8px;padding:10px;font
   <div><h1>FootbalLab Sanal Ofis</h1><p>ATS - All Time Sports · Futbol Okulu</p></div>
   <div class="skor"><b id="skor">0</b><span>SAHADA</span></div>
 </header>
+<div class="duzen">
 <main class="sahne" id="sahne"></main>
-<section class="kart">
-  <h3 id="kb">Bir odaya tıklayın</h3>
-  <p id="ka">Komutu kopyalayıp ofis penceresine yapıştırın. Çalışan işe başlayınca odası ışır.</p>
-  <div class="komut"><code id="kk">/ofis Bu hafta sonu deneme antrenmanı için Instagram gönderisi hazırla</code><button id="kopyala">Kopyala</button></div>
+<section class="masa">
+  <h3>Ofise iş verin</h3>
+  <div class="kime" id="kime">Kime: Koordinatör (işi o dağıtır). Belirli bir çalışan için odasına tıklayın.</div>
+  <div id="akis" aria-live="polite"></div>
+  <textarea id="yazi" placeholder="Örn: Cumartesi 8 yaş antrenmanı için malzeme listesi çıkar"></textarea>
+  <div class="dugmeler">
+    <button class="ana" id="gonder">Gönder</button>
+    <button id="durdur" disabled>Durdur</button>
+    <button id="yeni">Yeni konu</button>
+    <button id="kopyala">Son cevabı kopyala</button>
+  </div>
+  <h3>Taslaklar</h3>
+  <div id="dosyalar"></div>
 </section>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 const ekip=[
@@ -125,7 +149,7 @@ for(const i of yer.keys())s+=etiket(ekip.find(e=>e.id===sira[i]),...yer[i]);
 const sol=P(-1,H+1)[0]-10,sag=P(G+1,-1)[0]+10,ust=Math.min(P(1,1,4)[1]-30,P(G/2-6,-3.5,4)[1]-10),alt=P(G+1,H+1,-1)[1]+20;
 $("sahne").innerHTML=`<svg viewBox="${sol} ${ust} ${sag-sol} ${alt-ust}">${s}</svg>`;
 for(const c of ekip){
-  const e=$("o-"+c.id),sec=()=>{$("kb").textContent=c.ad+" · "+c.oda;$("ka").textContent=c.a;$("kk").textContent=c.k};
+  const e=$("o-"+c.id),sec=()=>sec_(c);
   e.addEventListener("click",sec);$("e-"+c.id).addEventListener("click",sec);e.addEventListener("keydown",o=>{if(o.key==="Enter"||o.key===" "){o.preventDefault();sec()}});
 }
 function ciz(){
@@ -137,10 +161,82 @@ function yenile(){
   const s=document.createElement("script");s.src="durum.js?t="+Date.now();
   s.onload=()=>{s.remove();ciz()};s.onerror=()=>s.remove();document.body.appendChild(s);
 }
-$("kopyala").onclick=e=>{
-  const t=$("kk").textContent,bitti=()=>{e.target.textContent="Kopyalandı";setTimeout(()=>e.target.textContent="Kopyala",1500)};
-  navigator.clipboard?navigator.clipboard.writeText(t).then(bitti,()=>{}):0;
-};
+const ANAHTAR="__ANAHTAR__";
+const sunucuda=location.protocol.startsWith("http");
+let secili=null,sonCevap="",calisiyor=false;
+function sec_(c){
+  secili=c.id==="koordinator"?null:c;
+  $("kime").textContent="Kime: "+c.ad+". "+c.a;
+  $("yazi").placeholder="Örn: "+c.k.replace("/ofis ","");
+  $("yazi").focus();
+}
+// Cevabi baslik, liste ve tablo olarak gosterir. innerHTML kullanilmaz; metin kod olarak calisamaz.
+function satir(el,t){
+  for(const p of t.split(/(\*\*[^*]+\*\*|`[^`]+`)/)){
+    if(!p)continue;
+    if(p.startsWith("**")&&p.length>4){const b=document.createElement("b");satir(b,p.slice(2,-2));el.append(b)}
+    else el.append(p.length>2&&p[0]==="`"?p.slice(1,-1):p);
+  }return el;
+}
+function duzenle(kutu,metin){
+  const yeni=(e,t)=>satir(document.createElement(e),t);let liste=null,tablo=null;
+  for(const ham of metin.split(/\r?\n/)){
+    const s=ham.trim(),m=s.match(/^(?:[-*]|\d+[.)])\s+(.*)/);
+    if(s.startsWith("|")){
+      liste=null;if(/^[|\s:-]+$/.test(s))continue;
+      const ilk=!tablo;if(ilk){tablo=document.createElement("table");kutu.append(tablo)}
+      const tr=tablo.insertRow();for(const h of s.replace(/^\||\|$/g,"").split("|"))tr.append(yeni(ilk?"th":"td",h.trim()));
+      continue}
+    tablo=null;
+    if(m){const tur=/^\d/.test(s)?"ol":"ul";if(!liste||liste.localName!==tur){liste=document.createElement(tur);liste.style.paddingLeft="20px";kutu.append(liste)}
+      liste.append(yeni("li",m[1]));continue}
+    if(!s)continue;
+    liste=null;
+    if(/^-{3,}$/.test(s))continue;
+    if(/^#+\s/.test(s))kutu.append(yeni("h4",s.replace(/^#+\s+/,"")));
+    else if(s[0]===">")kutu.append(yeni("blockquote",s.replace(/^>\s?/,"")));
+    else kutu.append(yeni("p",s));
+  }
+}
+function cevap(metin){const d=yaz("","duzenli");duzenle(d,metin);$("akis").scrollTop=d.offsetTop-$("akis").offsetTop}
+function yaz(metin,sinif){
+  const d=document.createElement("div");d.className="mesaj "+(sinif||"");d.textContent=metin;
+  $("akis").appendChild(d);$("akis").scrollTop=$("akis").scrollHeight;return d;
+}
+async function iste(yol,govde){
+  const y=await fetch(yol,{method:govde===undefined?"GET":"POST",headers:{"X-Ofis":ANAHTAR},body:govde===undefined?undefined:JSON.stringify(govde)});
+  const j=await y.json();if(!y.ok)throw new Error(j.hata||y.status);return j;
+}
+function mesgul(e){calisiyor=e;$("gonder").disabled=e;$("yeni").disabled=e;$("durdur").disabled=!e}
+async function dosyalar(){
+  const{dosyalar:l}=await iste("/taslaklar");$("dosyalar").textContent=l.length?"":"Henüz taslak yok.";
+  for(const ad of l){const b=document.createElement("button");b.textContent=ad;
+    b.onclick=async()=>{const{metin}=await iste("/taslak?ad="+encodeURIComponent(ad));sonCevap=metin;cevap("# "+ad+"\n"+metin)};
+    $("dosyalar").appendChild(b)}
+}
+async function takip(bekleyen){
+  try{
+    const s=await iste("/sonuc");
+    if(!s.bitti){setTimeout(()=>takip(bekleyen),1500);return}
+    bekleyen.remove();
+    if(!s.bos){if(s.sorun)yaz(s.metin,"sorun");else{sonCevap=s.metin;cevap(s.metin)}}
+  }catch(h){bekleyen.remove();yaz("Panel sunucusuna ulaşılamadı. Siyah panel penceresi açık mı? ("+h.message+")","sorun")}
+  mesgul(false);dosyalar().catch(()=>{});
+}
+async function gonder(){
+  const t=$("yazi").value.trim();if(!t||calisiyor)return;
+  mesgul(true);yaz((secili?secili.ad+": ":"")+t,"ben");
+  const is="/ofis "+(secili?"Bu işi "+secili.id+" ajanına ver: ":"")+t;
+  try{await iste("/is",{metin:is});$("yazi").value="";takip(yaz("Ofis çalışıyor… (bir iki dakika sürebilir)"))}
+  catch(h){yaz(h.message,"sorun");mesgul(false)}
+}
+$("gonder").onclick=gonder;
+$("yazi").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();gonder()}});
+$("durdur").onclick=()=>iste("/durdur",{}).catch(()=>{});
+$("yeni").onclick=()=>iste("/yeni",{}).then(()=>{$("akis").textContent="";sonCevap="";secili=null;$("kime").textContent="Kime: Koordinatör"}).catch(h=>yaz(h.message,"sorun"));
+$("kopyala").onclick=()=>{if(sonCevap&&navigator.clipboard)navigator.clipboard.writeText(sonCevap).then(()=>{$("kopyala").textContent="Kopyalandı";setTimeout(()=>$("kopyala").textContent="Son cevabı kopyala",1500)})};
+if(sunucuda)dosyalar().catch(()=>{});
+else{yaz("Bu sayfayı masaüstündeki \"FootbalLab Ofis Paneli\" simgesinden açın.","sorun");mesgul(true);$("durdur").disabled=true}
 ciz();yenile();setInterval(yenile,2000);
 </script>
 </body>

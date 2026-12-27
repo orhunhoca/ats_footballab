@@ -16,12 +16,13 @@ if ((Test-Path (Join-Path $bin "claude.exe")) -and ($yol -notlike "*$bin*")) {
 }
 
 Write-Host "3/4 Ofis dosyalari kopyalaniyor: $hedef"
-# Daha once duzenlediginiz dosyalarin uzerine yazilmaz.
+# bilgi ve taslaklar klasorlerinde yazdiklariniz korunur; program dosyalari guncellenir.
 Get-ChildItem $PSScriptRoot -Recurse -File -Force | ForEach-Object {
   $yeni = Join-Path $hedef $_.FullName.Substring($PSScriptRoot.Length + 1)
-  if (-not (Test-Path $yeni)) {
+  $korunan = $_.FullName.Substring($PSScriptRoot.Length + 1) -match '^(bilgi|taslaklar)[\\/]'
+  if (-not ($korunan -and (Test-Path $yeni))) {
     New-Item -ItemType Directory -Force (Split-Path $yeni) | Out-Null
-    Copy-Item $_.FullName $yeni
+    Copy-Item $_.FullName $yeni -Force
   }
 }
 

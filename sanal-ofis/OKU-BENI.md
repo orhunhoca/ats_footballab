@@ -14,7 +14,12 @@ Gerekenler: ücretli Claude hesabı (Pro, Max, Team vb.), internet, Windows 10 (
 2. Açılan tarayıcıda Claude hesabınızla giriş yapın.
 3. "Bu klasöre güveniyor musunuz?" sorusuna **Evet** deyin.
 4. Masaüstünde **FootbalLab Ofis Paneli** simgesini de açın.
-5. Ofis penceresine yazın: `/ofis Hafta sonu deneme antrenmanı için Instagram gönderisi hazırla`
+5. İşlerinizi panelden yazın (aşağıya bakın) ya da ofis penceresine yazın: `/ofis Hafta sonu deneme antrenmanı için Instagram gönderisi hazırla`
+
+## Panelden çalışmak
+1. Masaüstünde **FootbalLab Ofis Paneli** simgesine çift tıklayın. Küçültülmüş bir pencere ve tarayıcıda panel açılır.
+2. İşi sağdaki kutuya yazıp **Gönder** deyin (`/ofis` yazmanız gerekmez).
+3. Küçültülmüş pencereyi kapatmayın; kapatırsanız panel çalışmaz.
 
 ## Ekip ve örnek komutlar
 | Çalışan | Örnek |
