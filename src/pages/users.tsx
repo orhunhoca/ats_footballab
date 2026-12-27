@@ -20,11 +20,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Loader2, ShieldCheck, UserPlus, RefreshCw, Copy, Eye, EyeOff, Info } from "lucide-react";
+import { Loader2, ShieldCheck, UserPlus, RefreshCw, Copy, Eye, EyeOff, Info, KeyRound } from "lucide-react";
 import { userService } from "@/services/userService";
 import { authService } from "@/services/authService";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { generatePassword } from "@/lib/password";
+import { ResetPasswordDialog } from "@/components/account/ResetPasswordDialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BranchMultiSelect } from "@/components/BranchMultiSelect";
 
@@ -36,6 +38,7 @@ interface ProfileRow {
   full_name: string | null;
   role: DbRole | string | null;
   created_at: string | null;
+  must_change_password?: boolean;
 }
 
 const ROLE_LABEL: Record<string, string> = {
@@ -54,13 +57,6 @@ const ROLE_BADGE: Record<string, string> = {
   pending: "bg-amber-100 text-amber-800",
 };
 
-const generatePassword = () => {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%";
-  const bytes = new Uint32Array(12);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => chars[b % chars.length]).join("");
-};
-
 function UsersPageInner() {
   const { toast } = useToast();
   const [users, setUsers] = useState<ProfileRow[]>([]);
@@ -69,6 +65,7 @@ function UsersPageInner() {
 
   const [pendingChange, setPendingChange] = useState<{ user: ProfileRow; role: DbRole } | null>(null);
   const [changing, setChanging] = useState(false);
+  const [resetUser, setResetUser] = useState<ProfileRow | null>(null);
 
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -227,8 +224,15 @@ function UsersPageInner() {
                           {isSelf && <span className="ml-2 text-xs text-gray-500">(siz)</span>}
                         </p>
                         <p className="text-sm text-gray-600 break-all">{u.email}</p>
+                        {u.must_change_password && <p className="text-xs text-amber-700">Geçici şifrede — henüz kendi şifresini belirlemedi</p>}
                       </div>
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-3">
+                        {!isAdminRow && !isSelf && (
+                          <Button variant="outline" size="sm" onClick={() => setResetUser(u)}>
+                            <KeyRound className="mr-2 h-4 w-4" />
+                            Geçici Şifre Ver
+                          </Button>
+                        )}
                         <Badge className={ROLE_BADGE[u.role || "pending"] || ""}>{ROLE_LABEL[u.role || "pending"] || u.role}</Badge>
                         {isAdminRow || isSelf ? (
                           <span className="text-xs text-gray-500 w-[150px] text-right">
@@ -274,7 +278,7 @@ function UsersPageInner() {
               <DialogHeader>
                 <DialogTitle>Yönetici Ekle</DialogTitle>
                 <DialogDescription>
-                  Hesap geçici şifreyle açılır. Yönetici tüm şubelerin verilerine ulaşır.
+                  Hesap geçici şifreyle açılır; yönetici ilk girişte kendi şifresini belirler. Yönetici tüm şubelerin verilerine ulaşır.
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-2">
@@ -342,6 +346,8 @@ function UsersPageInner() {
             </form>
           </DialogContent>
         </Dialog>
+
+        <ResetPasswordDialog user={resetUser} onClose={() => setResetUser(null)} onDone={load} />
 
         <AlertDialog open={!!pendingChange} onOpenChange={(o) => !o && !changing && setPendingChange(null)}>
           <AlertDialogContent>

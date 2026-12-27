@@ -11,6 +11,8 @@ export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthed, setIsAuthed] = useState(false);
+  // Geçici şifreyle giriş yapan kullanıcı kendi şifresini belirlemeden diğer sayfaları açamaz
+  const [mustChangePassword, setMustChangePassword] = useState(false);
   // Giriş gerektirmeyen sayfalar (hukuki metinler herkese açıktır)
   const publicPaths = ["/login", "/veli-kayit", "/kvkk", "/acik-riza", "/cerez-politikasi"];
 
@@ -25,9 +27,13 @@ export default function App({ Component, pageProps }: AppProps) {
         const session = await authService.getValidSession();
         const isLoggedIn = !!session;
         setIsAuthed(isLoggedIn);
+        const mustChange = isLoggedIn && !isPublicPath ? !!(await authService.getCurrentUser())?.must_change_password : false;
+        setMustChangePassword(mustChange);
 
         if (!isPublicPath && !isLoggedIn) {
           router.push("/login");
+        } else if (mustChange && router.pathname !== "/hesabim") {
+          router.replace("/hesabim");
         } else if (router.pathname === "/login" && isLoggedIn) {
           router.push("/");
         }
@@ -44,7 +50,7 @@ export default function App({ Component, pageProps }: AppProps) {
     checkAuth();
   }, [router.pathname]);
 
-  if (isLoading) {
+  if (isLoading || (mustChangePassword && !publicPaths.includes(router.pathname) && router.pathname !== "/hesabim")) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
@@ -53,7 +59,7 @@ export default function App({ Component, pageProps }: AppProps) {
   }
 
   return (
-    <BranchProvider enabled={isAuthed && !publicPaths.includes(router.pathname)}>
+    <BranchProvider enabled={isAuthed && !mustChangePassword && !publicPaths.includes(router.pathname)}>
       <Component {...pageProps} />
       <Footer />
       <Toaster />

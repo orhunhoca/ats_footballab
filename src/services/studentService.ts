@@ -1,3 +1,4 @@
+import { localDate } from "@/lib/date";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database, Tables } from "@/integrations/supabase/types";
 
@@ -212,8 +213,8 @@ export const studentService = {
       .from("students")
       .select("id, name, registration_end_date, mother_phone, father_phone")
       .eq("status", "Aktif")
-      .lte("registration_end_date", futureDate.toISOString().split('T')[0])
-      .gte("registration_end_date", today.toISOString().split('T')[0])
+      .lte("registration_end_date", localDate(futureDate))
+      .gte("registration_end_date", localDate(today))
       .order("registration_end_date", { ascending: true });
 
     if (error) {

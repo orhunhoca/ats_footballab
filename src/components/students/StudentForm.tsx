@@ -1,3 +1,4 @@
+import { localDate, localDatePlusDays } from "@/lib/date";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -79,8 +80,8 @@ export function StudentForm({ open, onOpenChange, onSuccess, student }: StudentF
     payment_method: "Nakit" as PaymentMethod,
     clothing_payment_status: "Ödenmedi",
     payment_status: "Bekliyor",
-    registration_start_date: new Date().toISOString().split('T')[0],
-    registration_end_date: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    registration_start_date: localDate(),
+    registration_end_date: localDatePlusDays(365),
     summer_clothing_paid: false,
     winter_clothing_paid: false,
     summer_clothing_price: "3000",
@@ -115,8 +116,8 @@ export function StudentForm({ open, onOpenChange, onSuccess, student }: StudentF
           payment_method: "Nakit",
           clothing_payment_status: student.clothing_payment_status || "Ödenmedi",
           payment_status: student.payment_status || "Bekliyor",
-          registration_start_date: student.registration_start_date || new Date().toISOString().split('T')[0],
-          registration_end_date: student.registration_end_date || new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+          registration_start_date: student.registration_start_date || localDate(),
+          registration_end_date: student.registration_end_date || localDatePlusDays(365),
           summer_clothing_paid: student.summer_clothing_paid || false,
           winter_clothing_paid: student.winter_clothing_paid || false,
           summer_clothing_price: student.summer_clothing_price?.toString() || "3000",
@@ -152,8 +153,8 @@ export function StudentForm({ open, onOpenChange, onSuccess, student }: StudentF
           payment_method: "Nakit",
           clothing_payment_status: "Ödenmedi",
           payment_status: "Bekliyor",
-          registration_start_date: new Date().toISOString().split('T')[0],
-          registration_end_date: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+          registration_start_date: localDate(),
+          registration_end_date: localDatePlusDays(365),
           summer_clothing_paid: false,
           winter_clothing_paid: false,
           summer_clothing_price: "3000",
@@ -238,17 +239,33 @@ export function StudentForm({ open, onOpenChange, onSuccess, student }: StudentF
     }
   }, [formData.birth_date, groups, branchId, occupancy, student, selectedGroup]);
 
-  // Auto-calculate end date when start date changes
+  // Başlangıç tarihi elle değişince bitiş bir yıl sonraya ayarlanır (düzenlemede kayıtlı bitiş tarihi korunur)
+  const handleStartDateChange = (value: string) => {
+    setFormData(prev => {
+      if (!value) return { ...prev, registration_start_date: value };
+      const [y, m, d] = value.split("-").map(Number);
+      return { ...prev, registration_start_date: value, registration_end_date: localDate(new Date(y + 1, m - 1, d)) };
+    });
+  };
+
+  // Düzenlemede: ödemesi olan öğrencinin durumu borç ve ödemelerden hesaplanır, elle değiştirilemez.
+  // Böylece aynı para hem buradan hem Ödemeler sayfasından iki kez yazılmaz.
+  const [paidTypes, setPaidTypes] = useState<string[]>([]);
   useEffect(() => {
-    if (formData.registration_start_date) {
-      const startDate = new Date(formData.registration_start_date);
-      startDate.setFullYear(startDate.getFullYear() + 1);
-      setFormData(prev => ({
-        ...prev,
-        registration_end_date: startDate.toISOString().split('T')[0]
-      }));
+    if (!open || !student || !canManagePayments) {
+      setPaidTypes([]);
+      return;
     }
-  }, [formData.registration_start_date]);
+    let cancelled = false;
+    paymentService
+      .getStudentPayments(student.id)
+      .then((rows) => !cancelled && setPaidTypes(rows.map((r) => r.payment_type)))
+      .catch(() => !cancelled && setPaidTypes(["registration", "summer_clothing", "winter_clothing"]));
+    return () => {
+      cancelled = true;
+    };
+  }, [open, student, canManagePayments]);
+  const statusLocked = !!student && paidTypes.includes("registration");
 
   const handlePaymentPlanChange = (value: string) => {
     if (value === "Bireysel" || value === "Atletik Performans") {
@@ -361,7 +378,7 @@ export function StudentForm({ open, onOpenChange, onSuccess, student }: StudentF
       if (selectedPlan) {
         const date = new Date();
         date.setMonth(date.getMonth() + selectedPlan.duration_months);
-        membershipEndDate = date.toISOString().split('T')[0];
+        membershipEndDate = localDate(date);
 
         if (selectedPlan.installments > 1 && selectedPlan.installment_price) {
           secondInstallmentAmount = selectedPlan.installment_price;
@@ -431,7 +448,7 @@ export function StudentForm({ open, onOpenChange, onSuccess, student }: StudentF
         }
 
         // Create payment record if status changed from Bekliyor/Kısmi Ödeme to Ödendi
-        if (previousPaymentStatus !== "Ödendi" && formData.payment_status === "Ödendi" && formData.payment_amount) {
+        if (!statusLocked && previousPaymentStatus !== "Ödendi" && formData.payment_status === "Ödendi" && formData.payment_amount) {
           await paymentService.createPayment({
             studentId: studentId,
             amount: parseFloat(formData.payment_amount),
@@ -443,7 +460,7 @@ export function StudentForm({ open, onOpenChange, onSuccess, student }: StudentF
         }
 
         // Create summer clothing payment if newly checked
-        if (!previousSummerClothing && formData.summer_clothing_paid && formData.summer_clothing_price) {
+        if (!previousSummerClothing && !paidTypes.includes("summer_clothing") && formData.summer_clothing_paid && formData.summer_clothing_price) {
           await paymentService.createPayment({
             studentId: studentId,
             amount: parseFloat(formData.summer_clothing_price),
@@ -454,7 +471,7 @@ export function StudentForm({ open, onOpenChange, onSuccess, student }: StudentF
         }
 
         // Create winter clothing payment if newly checked
-        if (!previousWinterClothing && formData.winter_clothing_paid && formData.winter_clothing_price) {
+        if (!previousWinterClothing && !paidTypes.includes("winter_clothing") && formData.winter_clothing_paid && formData.winter_clothing_price) {
           await paymentService.createPayment({
             studentId: studentId,
             amount: parseFloat(formData.winter_clothing_price),
@@ -527,13 +544,13 @@ export function StudentForm({ open, onOpenChange, onSuccess, student }: StudentF
       // Kayıtta seçilen plan/kıyafet bilgisinden borç kalemleri (yalnız yönetim; yinelenmez)
       if (canManagePayments && studentId) {
         try {
-          const startDate = formData.registration_start_date || new Date().toISOString().slice(0, 10);
+          const startDate = formData.registration_start_date || localDate();
           const regAmount = formData.payment_amount ? parseFloat(formData.payment_amount) : 0;
           const hasSecond = secondInstallmentAmount > 0 && !!installmentDate;
           await chargeService.ensureCharges(studentId, [
             { chargeType: "registration", amount: regAmount, dueDate: startDate, installmentNo: hasSecond ? 1 : null, description: formData.payment_plan || undefined },
             ...(hasSecond
-              ? [{ chargeType: "registration" as const, amount: secondInstallmentAmount, dueDate: String(installmentDate).slice(0, 10), installmentNo: 2, description: formData.payment_plan || undefined }]
+              ? [{ chargeType: "registration" as const, amount: secondInstallmentAmount, dueDate: localDate(new Date(String(installmentDate))), installmentNo: 2, description: formData.payment_plan || undefined }]
               : []),
             ...(formData.summer_clothing_paid && formData.summer_clothing_price
               ? [{ chargeType: "summer_clothing" as const, amount: parseFloat(formData.summer_clothing_price), dueDate: startDate }]
@@ -572,8 +589,8 @@ export function StudentForm({ open, onOpenChange, onSuccess, student }: StudentF
         payment_method: "Nakit",
         clothing_payment_status: "Ödenmedi",
         payment_status: "Bekliyor",
-        registration_start_date: new Date().toISOString().split('T')[0],
-        registration_end_date: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        registration_start_date: localDate(),
+        registration_end_date: localDatePlusDays(365),
         summer_clothing_paid: false,
         winter_clothing_paid: false,
         summer_clothing_price: "3000",
@@ -876,7 +893,7 @@ export function StudentForm({ open, onOpenChange, onSuccess, student }: StudentF
                   type="date"
                   required
                   value={formData.registration_start_date}
-                  onChange={e => setFormData(prev => ({...prev, registration_start_date: e.target.value}))}
+                  onChange={e => handleStartDateChange(e.target.value)}
                 />
               </div>
               <div className="space-y-2">
@@ -941,6 +958,7 @@ export function StudentForm({ open, onOpenChange, onSuccess, student }: StudentF
               <div className="space-y-2">
                 <Label>Ödeme Durumu</Label>
                 <Select 
+                  disabled={statusLocked}
                   onValueChange={v => v && setFormData(prev => ({...prev, payment_status: v}))}
                   value={formData.payment_status}
                 >
@@ -953,6 +971,15 @@ export function StudentForm({ open, onOpenChange, onSuccess, student }: StudentF
                     <SelectItem value="Kısmi Ödeme">Kısmi Ödeme</SelectItem>
                   </SelectContent>
                 </Select>
+                <p className="text-xs text-gray-600">
+                  {statusLocked
+                    ? "Alınan ödemelerden hesaplanır. Yeni ödemeyi Ödemeler sayfasından girin."
+                    : formData.payment_status === "Ödendi"
+                      ? "Yukarıdaki tutar alınmış olarak kaydedilir; Ödemeler sayfasında ayrıca girmeyin."
+                      : formData.payment_status === "Kısmi Ödeme"
+                        ? "Aldığınız tutarı kayıttan sonra Ödemeler sayfasından girin."
+                        : ""}
+                </p>
               </div>
               <div className="space-y-2">
                 <Label>Ödeme Yöntemi</Label>

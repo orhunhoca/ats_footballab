@@ -2,6 +2,7 @@ import { SEO } from "@/components/SEO";
 import { Navigation } from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { ChangePasswordForm } from "@/components/account/ChangePasswordForm";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -36,13 +37,6 @@ export default function SettingsPage() {
   const [profileForm, setProfileForm] = useState({
     full_name: "",
     email: "",
-  });
-
-  // Password form
-  const [passwordForm, setPasswordForm] = useState({
-    current: "",
-    new: "",
-    confirm: "",
   });
 
   // Notification settings
@@ -320,56 +314,6 @@ export default function SettingsPage() {
     }
   };
 
-  const handleUpdatePassword = async () => {
-    if (!passwordForm.new || !passwordForm.confirm) {
-      toast({
-        title: "Hata",
-        description: "Lütfen tüm alanları doldurun",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (passwordForm.new !== passwordForm.confirm) {
-      toast({
-        title: "Hata",
-        description: "Şifreler eşleşmiyor",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (passwordForm.new.length < 6) {
-      toast({
-        title: "Hata",
-        description: "Şifre en az 6 karakter olmalıdır",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    try {
-      setSaving(true);
-      await authService.updatePassword(passwordForm.new);
-      
-      toast({
-        title: "Başarılı",
-        description: "Şifreniz güncellendi",
-      });
-      
-      setPasswordForm({ current: "", new: "", confirm: "" });
-    } catch (error) {
-      console.error("Password update error:", error);
-      toast({
-        title: "Hata",
-        description: "Şifre güncellenirken bir hata oluştu",
-        variant: "destructive",
-      });
-    } finally {
-      setSaving(false);
-    }
-  };
-
   if (loading || roleLoading) {
     return (
       <>
@@ -497,39 +441,8 @@ export default function SettingsPage() {
                     Hesap güvenliğiniz için güçlü bir şifre kullanın
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="new-password">Yeni Şifre</Label>
-                    <Input
-                      id="new-password"
-                      type="password"
-                      value={passwordForm.new}
-                      onChange={(e) => setPasswordForm({ ...passwordForm, new: e.target.value })}
-                      placeholder="En az 6 karakter"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="confirm-password">Yeni Şifre (Tekrar)</Label>
-                    <Input
-                      id="confirm-password"
-                      type="password"
-                      value={passwordForm.confirm}
-                      onChange={(e) => setPasswordForm({ ...passwordForm, confirm: e.target.value })}
-                      placeholder="Şifrenizi tekrar girin"
-                    />
-                  </div>
-                  <div className="pt-4">
-                    <Button onClick={handleUpdatePassword} disabled={saving}>
-                      {saving ? (
-                        <>
-                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                          Güncelleniyor...
-                        </>
-                      ) : (
-                        "Şifreyi Güncelle"
-                      )}
-                    </Button>
-                  </div>
+                <CardContent className="max-w-md">
+                  <ChangePasswordForm onDone={() => toast({ title: "Şifreniz değişti", description: "Bir sonraki girişte yeni şifrenizi kullanın." })} />
                 </CardContent>
               </Card>
             </TabsContent>

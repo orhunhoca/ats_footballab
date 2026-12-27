@@ -324,6 +324,7 @@ function TrialStudentsPageInner() {
       {/* Convert to Full Student Dialog */}
       {selectedStudent && (
         <ConvertToStudentDialog
+          key={selectedStudent.id}
           trialStudent={selectedStudent}
           open={isConvertDialogOpen}
           onOpenChange={setIsConvertDialogOpen}

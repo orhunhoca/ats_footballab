@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/siteUrl";
 import { useCallback, useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -62,7 +63,7 @@ export function ParentInviteDialog({ open, onOpenChange, student }: Props) {
     }
   }, [open, load]);
 
-  const registrationBase = typeof window !== "undefined" ? `${window.location.origin}/veli-kayit` : "/veli-kayit";
+  const registrationBase = `${SITE_URL}/veli-kayit`;
 
   const createInvite = async () => {
     if (!student) return;

@@ -17,6 +17,7 @@ import {
   Loader2,
   MessageCircle,
   Phone,
+  ReceiptText,
   Shirt,
   ShieldCheck,
   Timer,
@@ -24,6 +25,7 @@ import {
   Wallet,
   Send,
 } from "lucide-react";
+import { StudentLedgerDialog } from "@/components/students/StudentLedgerDialog";
 import { reminderService, type Overview, type ParentContact } from "@/services/reminderService";
 import { whatsappService } from "@/services/whatsappService";
 import { AutoReminderPanel } from "@/components/notifications/AutoReminderPanel";
@@ -31,7 +33,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { WaTemplate } from "@/services/templateService";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-type Category = "trials" | "debts" | "clothing" | "health" | "form" | "kvkk" | "expiry";
+type Category = "trials" | "debts" | "clothing" | "health" | "form" | "kvkk" | "expiry" | "fee";
 
 interface Row {
   key: string;
@@ -57,6 +59,7 @@ function fillBody(body: string, order: string[], vars: Record<string, string>) {
 const CATEGORIES: { id: Category; label: string; icon: React.ComponentType<{ className?: string }>; color: string }[] = [
   { id: "trials", label: "Bu hafta deneme", icon: CalendarClock, color: "text-blue-700 bg-blue-50 border-blue-200" },
   { id: "debts", label: "Bakiye borcu", icon: Wallet, color: "text-red-700 bg-red-50 border-red-200" },
+  { id: "fee", label: "Ücreti girilmemiş", icon: ReceiptText, color: "text-rose-700 bg-rose-50 border-rose-200" },
   { id: "clothing", label: "Kıyafet ücreti ödenmemiş", icon: Shirt, color: "text-teal-700 bg-teal-50 border-teal-200" },
   { id: "health", label: "Sağlık raporu eksik", icon: FileHeart, color: "text-orange-700 bg-orange-50 border-orange-200" },
   { id: "form", label: "Kayıt formu eksik", icon: FileText, color: "text-amber-700 bg-amber-50 border-amber-200" },
@@ -68,6 +71,7 @@ function NotificationsPageInner() {
   const { toast } = useToast();
   const { selectedBranchId } = useBranch();
   const { isAdmin } = useUserRole();
+  const [ledgerStudent, setLedgerStudent] = useState<{ id: string; name: string } | null>(null);
   const [data, setData] = useState<Overview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -104,7 +108,7 @@ function NotificationsPageInner() {
   }, []);
 
   const rows = useMemo<Record<Category, Row[]>>(() => {
-    const empty = { trials: [], debts: [], clothing: [], health: [], form: [], kvkk: [], expiry: [] } as Record<Category, Row[]>;
+    const empty = { trials: [], debts: [], clothing: [], health: [], form: [], kvkk: [], expiry: [], fee: [] } as Record<Category, Row[]>;
     if (!data) return empty;
     const parents = (m: ParentContact | null, f: ParentContact | null) => [m, f].filter((x): x is ParentContact => !!x);
     const primary = (m: ParentContact | null, f: ParentContact | null) => m ?? f;
@@ -144,6 +148,8 @@ function NotificationsPageInner() {
         template: { type: "registration_form_reminder", variables: { parent_name: primary(s.mother, s.father)?.name ?? "Sayın Veli", student_name: s.name } },
       })),
       kvkk: data.kvkkMissing.map((s) => ({ key: s.id, title: s.name, detail: "KVKK aydınlatma onayı alınmamış", studentId: s.id, contacts: parents(s.mother, s.father), template: null })),
+      // Veliye mesaj gitmez; koordinatörün Hesap Özeti'nden ücret girmesi gerekir
+      fee: data.feeMissing.map((s) => ({ key: s.id, title: s.name, detail: "Bu öğrenci için hiç ücret ya da borç girilmemiş", studentId: s.id, contacts: [], template: null })),
       expiry: data.expiring.map((s) => ({
         key: s.id,
         title: s.name,
@@ -164,6 +170,7 @@ function NotificationsPageInner() {
     form: rows.form.length,
     kvkk: rows.kvkk.length,
     expiry: rows.expiry.length,
+    fee: rows.fee.length,
   };
   const totalDebt = data?.debts.reduce((s, d) => s + d.balance, 0) ?? 0;
   const overdueCount = data?.debts.filter((d) => d.overdue > 0).length ?? 0;
@@ -262,7 +269,7 @@ function NotificationsPageInner() {
           )}
 
           {/* Özet kartları */}
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
             {CATEGORIES.map((c) => {
               const Icon = c.icon;
               return (
@@ -328,13 +335,18 @@ function NotificationsPageInner() {
                           {r.badge && <Badge variant={r.badge.tone === "red" ? "destructive" : "outline"}>{r.badge.text}</Badge>}
                         </div>
                         <p className="text-sm text-muted-foreground">{r.detail}</p>
-                        {r.contacts.length === 0 ? (
+                        {active === "fee" ? null : r.contacts.length === 0 ? (
                           <p className="text-xs text-red-600">Veli telefonu kayıtlı değil</p>
                         ) : (
                           <p className="text-xs text-muted-foreground">{r.contacts.map((c) => `${c.name} (${c.phone})`).join(" · ")}</p>
                         )}
                       </div>
                       <div className="flex shrink-0 flex-wrap gap-2">
+                        {active === "fee" && (
+                          <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700" onClick={() => setLedgerStudent({ id: r.key, name: r.title })}>
+                            Ücret Gir
+                          </Button>
+                        )}
                         {r.contacts.map((c) => (
                           <span key={c.phone} className="flex gap-1">
                             <Button
@@ -362,6 +374,17 @@ function NotificationsPageInner() {
               )}
             </CardContent>
           </Card>
+
+          <StudentLedgerDialog
+            open={!!ledgerStudent}
+            onOpenChange={(o) => {
+              if (!o) {
+                setLedgerStudent(null);
+                load();
+              }
+            }}
+            student={ledgerStudent}
+          />
 
           <AutoReminderPanel isAdmin={isAdmin} whatsappActive={waActive} templates={templates} onTemplatesChanged={loadTemplates} />
         </div>

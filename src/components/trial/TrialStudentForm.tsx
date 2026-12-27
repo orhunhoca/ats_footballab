@@ -1,3 +1,4 @@
+import { localDate } from "@/lib/date";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,7 +30,7 @@ export function TrialStudentForm({ onSuccess }: TrialStudentFormProps) {
     parent_phone: "",
     age_group: "",
     assigned_group_id: "",
-    trial_date: new Date().toISOString().split("T")[0],
+    trial_date: localDate(),
     notes: ""
   });
   const { groups, occupancy, sessions, fields, reload: reloadGroups } = useGroupDirectory();
@@ -125,7 +126,7 @@ export function TrialStudentForm({ onSuccess }: TrialStudentFormProps) {
         parent_phone: "",
         age_group: "",
         assigned_group_id: "",
-        trial_date: new Date().toISOString().split("T")[0],
+        trial_date: localDate(),
         notes: ""
       });
 

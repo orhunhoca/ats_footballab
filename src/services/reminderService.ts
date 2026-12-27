@@ -52,6 +52,8 @@ export interface Overview {
   formMissing: StudentItem[];
   kvkkMissing: StudentItem[];
   expiring: ExpiryItem[];
+  /** Hiç borç kalemi girilmemiş (ör. kaydı antrenör açmış) aktif öğrenciler */
+  feeMissing: StudentItem[];
   fullGroups: string[];
 }
 
@@ -82,18 +84,20 @@ export const reminderService = {
       tq = tq.eq("branch_id", branchId);
     }
 
-    const [sRes, tRes, bRes, dRes, cRes, groups, occ] = await Promise.all([
+    const [sRes, tRes, bRes, dRes, cRes, zRes, groups, occ] = await Promise.all([
       sq,
       tq,
       supabase.from("student_balances").select("student_id, balance, overdue_amount").gt("balance", 0),
       supabase.from("student_charge_status").select("student_id, due_date").gt("remaining_amount", 0),
       supabase.from("student_charge_status").select("student_id, charge_type, remaining_amount").in("charge_type", ["summer_clothing", "winter_clothing"]).gt("remaining_amount", 0),
+      supabase.from("student_balances").select("student_id").eq("total_charged", 0).eq("total_paid", 0),
       groupService.getAllGroups(branchId).catch(() => []),
       groupService.getOccupancy().catch(() => ({})),
     ]);
     if (sRes.error) throw sRes.error;
     if (tRes.error) throw tRes.error;
     if (bRes.error) throw bRes.error;
+    if (zRes.error) throw zRes.error;
 
     const students = sRes.data ?? [];
     const toItem = (s: (typeof students)[number]): StudentItem => ({
@@ -159,6 +163,7 @@ export const reminderService = {
       formMissing: students.filter((s) => !s.registration_form_submitted).map(toItem),
       kvkkMissing: students.filter((s) => !s.kvkk_consent_at).map(toItem),
       expiring,
+      feeMissing: (zRes.data ?? []).filter((z) => byId.has(z.student_id)).map((z) => toItem(byId.get(z.student_id)!)),
       fullGroups: (groups as { id: string; name: string; status: string | null }[]).filter((g) => g.status === "Aktif" && isFull((occ as Record<string, never>)[g.id])).map((g) => g.name),
     };
   },

@@ -18,9 +18,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { chargeService, type StudentBalance } from "@/services/chargeService";
-import { paymentService, type PaymentMethod, type PaymentType } from "@/services/paymentService";
+import { paymentService, type PaymentHistory, type PaymentMethod, type PaymentType } from "@/services/paymentService";
 import { studentService } from "@/services/studentService";
-import { CreditCard, Wallet, Building2, Loader2, TrendingUp, AlertCircle, CheckCircle2, Link as LinkIcon, Smartphone, MessageCircle } from "lucide-react";
+import { CreditCard, Wallet, Building2, Loader2, TrendingUp, AlertCircle, CheckCircle2, History, Pencil, Trash2, Link as LinkIcon, Smartphone, MessageCircle } from "lucide-react";
+import { DeletePaymentDialog, EditPaymentDialog, PaymentAuditDialog } from "@/components/payments/PaymentCorrections";
 import { SendPaymentReminderDialog } from "@/components/payments/SendPaymentReminderDialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -42,6 +43,10 @@ function PaymentsPageInner() {
   const [isReminderOpen, setIsReminderOpen] = useState(false);
   const [creatingLink, setCreatingLink] = useState(false);
   const [bankAccounts, setBankAccounts] = useState<BankAccount[]>([]);
+  const [online, setOnline] = useState<{ lockedIds: Set<string>; activeLinks: number }>({ lockedIds: new Set(), activeLinks: 0 });
+  const [editing, setEditing] = useState<PaymentHistory | null>(null);
+  const [deleting, setDeleting] = useState<(PaymentHistory & { students?: { name: string } | null }) | null>(null);
+  const [isAuditOpen, setIsAuditOpen] = useState(false);
   
   // Manual Payment Form
   const [formData, setFormData] = useState({
@@ -101,6 +106,11 @@ function PaymentsPageInner() {
         setBalances(await chargeService.getBalances(selectedBranchId));
       } catch {
         setBalances({});
+      }
+      try {
+        setOnline(await paymentService.getOnlinePaymentInfo());
+      } catch {
+        setOnline({ lockedIds: new Set(), activeLinks: 0 });
       }
       try {
         setBankAccounts(await companyService.getBankAccounts());
@@ -328,7 +338,7 @@ function PaymentsPageInner() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="registration">Kayıt Yenileme</SelectItem>
+                          <SelectItem value="registration">Kayıt / Aidat</SelectItem>
                           <SelectItem value="summer_clothing">Yazlık Kıyafet</SelectItem>
                           <SelectItem value="winter_clothing">Kışlık Kıyafet</SelectItem>
                           <SelectItem value="other">Diğer</SelectItem>
@@ -440,7 +450,7 @@ function PaymentsPageInner() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="registration">Kayıt Yenileme</SelectItem>
+                          <SelectItem value="registration">Kayıt / Aidat</SelectItem>
                           <SelectItem value="summer_clothing">Yazlık Kıyafet</SelectItem>
                           <SelectItem value="winter_clothing">Kışlık Kıyafet</SelectItem>
                           <SelectItem value="other">Diğer</SelectItem>
@@ -580,7 +590,7 @@ function PaymentsPageInner() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-orange-600">
-                - {/* Aktif link sayısı eklenebilir */}
+                {online.activeLinks}
               </div>
             </CardContent>
           </Card>
@@ -589,8 +599,16 @@ function PaymentsPageInner() {
         {/* Payments List */}
         <Card>
           <CardHeader>
-            <CardTitle>Ödeme Geçmişi</CardTitle>
-            <CardDescription>Tüm ödeme kayıtları</CardDescription>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <CardTitle>Ödeme Geçmişi</CardTitle>
+                <CardDescription className="mt-1.5">Tüm ödeme kayıtları</CardDescription>
+              </div>
+              <Button variant="ghost" size="sm" onClick={() => setIsAuditOpen(true)}>
+                <History className="mr-2 h-4 w-4" />
+                Düzeltme Geçmişi
+              </Button>
+            </div>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -632,6 +650,20 @@ function PaymentsPageInner() {
                           ? ` · ${bankAccounts.find((a) => a.id === payment.bank_account_id)?.bank_name}`
                           : ""}
                       </Badge>
+                      {online.lockedIds.has(payment.id) ? (
+                        <p className="mt-1 text-xs text-gray-500">Online ödeme, değiştirilemez</p>
+                      ) : (
+                        <div className="mt-1 flex justify-end">
+                          <Button variant="ghost" size="sm" className="h-8 px-2" onClick={() => setEditing(payment)}>
+                            <Pencil className="mr-1 h-3.5 w-3.5" />
+                            Düzelt
+                          </Button>
+                          <Button variant="ghost" size="sm" className="h-8 px-2 text-red-600 hover:text-red-700" onClick={() => setDeleting(payment)}>
+                            <Trash2 className="mr-1 h-3.5 w-3.5" />
+                            Sil
+                          </Button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))
@@ -640,6 +672,10 @@ function PaymentsPageInner() {
           </CardContent>
         </Card>
       </main>
+
+      <EditPaymentDialog payment={editing} bankAccounts={bankAccounts} onClose={() => setEditing(null)} onDone={loadData} />
+      <DeletePaymentDialog payment={deleting} onClose={() => setDeleting(null)} onDone={loadData} />
+      <PaymentAuditDialog open={isAuditOpen} onOpenChange={setIsAuditOpen} branchId={selectedBranchId} />
 
       <SendPaymentReminderDialog
         open={isReminderOpen}

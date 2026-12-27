@@ -109,6 +109,8 @@ export const trialStudentService = {
       age--;
     }
 
+    const { data: authData } = await supabase.auth.getUser();
+
     // Create full student record with trial data + additional data
     const { data: newStudent, error: createError } = await supabase
       .from("students")
@@ -128,10 +130,20 @@ export const trialStudentService = {
         clothing_size: additionalData.jersey_size || null,
         health_report_submitted: additionalData.health_report === "Var",
         registration_type: additionalData.registration_type,
-        payment_plan: additionalData.payment_plan,
-        payment_amount: additionalData.payment_amount,
+        payment_plan: additionalData.payment_plan || null,
+        payment_amount: additionalData.payment_amount ? parseFloat(additionalData.payment_amount) : null,
         registration_start_date: additionalData.registration_start_date,
         registration_end_date: additionalData.registration_end_date,
+        payment_status: "Bekliyor",
+        clothing_payment_status: additionalData.clothing_payment_status ?? "Ödenmedi",
+        summer_clothing_paid: !!additionalData.summer_clothing,
+        winter_clothing_paid: !!additionalData.winter_clothing,
+        summer_clothing_price: additionalData.summer_clothing ? parseFloat(additionalData.summer_clothing_price) || null : null,
+        winter_clothing_price: additionalData.winter_clothing ? parseFloat(additionalData.winter_clothing_price) || null : null,
+        second_installment_amount: additionalData.second_installment_amount ?? null,
+        installment_date: additionalData.installment_date ?? null,
+        kvkk_consent_at: new Date().toISOString(),
+        kvkk_consent_by: authData.user?.id ?? null,
         status: "Aktif"
       })
       .select()
@@ -159,9 +171,15 @@ export const trialStudentService = {
     }
 
     // Update trial student status
-    await this.updateTrialStudent(trialStudentId, {
-      status: "Kayıt Oldu"
-    });
+    try {
+      await this.updateTrialStudent(trialStudentId, {
+        status: "Kayıt Oldu"
+      });
+    } catch (statusError) {
+      // Deneme kaydı beklemede kalırsa tekrar denendiğinde çift öğrenci oluşur; yeni kaydı geri al
+      await supabase.from("students").delete().eq("id", newStudent.id);
+      throw statusError;
+    }
 
     return newStudent;
   },

@@ -1,3 +1,4 @@
+import { localDate } from "@/lib/date";
 import { SEO } from "@/components/SEO";
 import { BranchFilterBar } from "@/components/BranchFilterBar";
 import { RoleGate } from "@/components/RoleGate";
@@ -113,7 +114,7 @@ function AttendancePageInner() {
 
   const loadAttendance = async () => {
     try {
-      const dateStr = date.toISOString().split('T')[0];
+      const dateStr = localDate(date);
       const records = await attendanceService.getAttendanceByDate(dateStr, selectedGroup);
       
       const attendanceMap: Record<string, boolean> = {};
@@ -146,7 +147,7 @@ function AttendancePageInner() {
 
     try {
       setSaving(true);
-      const dateStr = date.toISOString().split('T')[0];
+      const dateStr = localDate(date);
 
       // Delete existing attendance records for this date and group
       const { error: deleteError } = await supabase
@@ -202,7 +203,7 @@ function AttendancePageInner() {
     }
 
     try {
-      const dateStr = date.toISOString().split('T')[0];
+      const dateStr = localDate(date);
       const records = await attendanceService.getAttendanceByDate(dateStr, selectedGroup);
       
       const groupName = groups.find(g => g.id === selectedGroup)?.name || "Grup";
@@ -258,8 +259,8 @@ function AttendancePageInner() {
         .from("attendance")
         .select("*")
         .eq("group_id", selectedGroup)
-        .gte("attendance_date", startOfMonth.toISOString().split('T')[0])
-        .lte("attendance_date", endOfMonth.toISOString().split('T')[0]);
+        .gte("attendance_date", localDate(startOfMonth))
+        .lte("attendance_date", localDate(endOfMonth));
 
       if (error) throw error;
 

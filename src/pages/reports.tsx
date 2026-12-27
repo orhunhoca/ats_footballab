@@ -1,3 +1,4 @@
+import { localDate } from "@/lib/date";
 import { SEO } from "@/components/SEO";
 import { BranchFilterBar } from "@/components/BranchFilterBar";
 import { RoleGate } from "@/components/RoleGate";
@@ -21,7 +22,7 @@ import { Loader2, TrendingUp, Wallet, AlertTriangle, Building2, CalendarClock } 
 const formatCurrency = (amount: number) =>
   new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 }).format(Number(amount) || 0);
 const formatDate = (iso: string) => new Date(iso).toLocaleDateString("tr-TR");
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDate();
 
 function ReportsPageInner() {
   const { isManagement: isAdmin, loading: roleLoading } = useUserRole();
