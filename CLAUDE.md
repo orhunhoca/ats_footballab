@@ -33,6 +33,7 @@ Futbol okulu yönetim paneli: öğrenciler, gruplar, antrenörler, deneme öğre
 - Next.js 15 (Pages Router) + React 18 + TypeScript + Tailwind + shadcn/ui.
 - Supabase: Postgres + Auth + Edge Functions (Deno). İstemci `src/integrations/supabase/client.ts` (anon key, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`; örnek `.env.example`).
 - İş mantığı `src/services/*Service.ts`, sayfalar `src/pages`, tipler `src/integrations/supabase/database.types.ts` (elle güncelleniyor; şema değişince ilgili tipi de düzelt).
+- **YouTube becerileri**: `.claude/skills/yt-*` (11 beceri, `/yt-script`, `/yt-shorts` vb.), kaynak ve notlar `.claude/youtube/README.md`. Ses profili `.claude/youtube/voice.md` (henüz doldurulmadı; şablon `voice.template.md`). Uygulama koduyla ilgisi yok, siteyi etkilemez.
 
 ## Altyapı (kimlikler gizli değildir)
 | Ne | Değer |
